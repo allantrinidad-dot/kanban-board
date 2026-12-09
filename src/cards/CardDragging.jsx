@@ -81,7 +81,7 @@ export function CardDragArea({ editable, handlers, preview, children }) {
   if (!editable) return children
 
   return (
-    <DndContext sensors={sensors} collisionDetection={collisionDetection}
+    <DndContext sensors={sensors} collisionDetection={collisionDetection} autoScroll={{ threshold: { x: .12, y: .08 } }}
       onDragStart={({ active }) => handlers.startPointer(active.id)}
       onDragOver={({ over }) => handlers.overPointer(over?.data.current)}
       onDragEnd={({ over }) => handlers.dropPointer(over?.data.current)}
