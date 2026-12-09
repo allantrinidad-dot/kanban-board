@@ -4,6 +4,10 @@
 
 Set up Project 1, Kanban Board for Teams, in `~/Desktop/kanban-board`. Initialize Git, scaffold React and Vite, prepare a Supabase Free connection, and document the professor's requirements and planned database and RLS design. Verify and review the setup, commit it, and report the results before implementing a feature.
 
+## Hosted Supabase connection
+
+Configure the existing Free project's URL and publishable key in the ignored `.env.local` file. Verify Auth and PostgREST with `npm run check:supabase`, and verify PostgreSQL with a read-only query. Run lint and the production build. Review and commit the connection changes after verification. Keep database credentials out of Git and check output. Stop at the connection milestone.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.

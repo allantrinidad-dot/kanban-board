@@ -2,7 +2,11 @@
 
 ## Setup milestone
 
-Create the local Git repository, scaffold React and Vite, and prepare the Supabase client and environment template. Verify lint, build, and local startup, review the staged changes, and commit the setup. The Supabase connection is ready to configure once a Free project is available. Table migrations and policies are future implementation tasks.
+Create the local Git repository, scaffold React and Vite, and prepare the Supabase client and environment template. Verify lint, build, and local startup, review the staged changes, and commit the setup. Table migrations and policies are future implementation tasks.
+
+## Supabase connection milestone
+
+Use the Free project's URL and publishable key in the ignored `.env.local` file. Verify hosted Auth and the PostgREST Data API with `npm run check:supabase`. Before schema setup, the Data API check confirms that the service responds and reports the missing `boards` table. Verify PostgreSQL with a read-only SQL Editor query. Run lint and a production build, review Git's staged files, and commit the connection tooling and docs.
 
 ## Proposed schema
 

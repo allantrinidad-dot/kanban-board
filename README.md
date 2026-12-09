@@ -15,24 +15,19 @@ Open the local URL printed by Vite. The starter page loads before the Supabase p
 
 ## Connect Supabase Free
 
-1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project named **Kanban Board for Teams** in a Free organization. Keep the database password in a password manager.
-2. Open **Connect** in the project's dashboard and copy the **Project URL** and **Publishable key** for the Data API.
-3. In this project's folder, run `cp -n .env.example .env.local` and open `.env.local` in your editor. Replace the placeholder values with the Project URL and the `sb_publishable_` key.
-4. Restart Vite to load the new settings. The setup page reports when the client is configured.
+1. Open your Free project in the [Supabase dashboard](https://supabase.com/dashboard).
+2. Open **Connect** or **Copy project URL and API keys**. Copy the **Project URL** and **Publishable key** (`sb_publishable_`).
+3. If needed, run `cp -n .env.example .env.local` in this project folder. In `.env.local`, set `VITE_SUPABASE_URL` to the Project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to the publishable key.
+4. Restart Vite. The setup page reports when the client is configured.
 
-Vite includes `VITE_` values in the browser bundle. Use only the Project URL and publishable key here. Keep the secret key, legacy `service_role` key, database password, and personal access tokens out of the browser, Git, and chat. Git ignores `.env.local`.
+Vite bundles `VITE_` values in frontend code. Keep the database password, secret key, legacy `service_role` key, and personal access tokens out of frontend environment variables. Git ignores `.env.local`.
 
-To verify the hosted connection before creating tables, run the following from the project folder. It checks the Supabase Auth endpoint and prints only its HTTP status. Expect `Supabase Auth HTTP 200`.
+Run the hosted connection check from the project folder.
 
 ```sh
-node --env-file=.env.local --input-type=module -e '
-  const url = new URL("/auth/v1/settings", process.env.VITE_SUPABASE_URL);
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!key?.startsWith("sb_publishable_")) process.exit(1);
-  const response = await fetch(url, { headers: { apikey: key } });
-  console.log("Supabase Auth HTTP", response.status);
-  if (!response.ok) process.exitCode = 1;
-'
+npm run check:supabase
 ```
+
+The check prints status only. Auth should return HTTP 200. The Data API check requests zero rows through the Supabase client. Before the schema is applied, PostgREST returns HTTP 404 with `PGRST205` because its schema cache has no `boards` table. With the table in place, expect HTTP 200. To check PostgreSQL itself before creating tables, run `select 1 as connection_ok;` in the dashboard SQL Editor. It should return one row with `connection_ok` equal to `1`.
 
 See the [React quickstart](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs) and [Supabase API key guide](https://supabase.com/docs/guides/getting-started/api-keys).
