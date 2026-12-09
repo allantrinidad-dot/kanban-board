@@ -1,5 +1,7 @@
 # Kanban Board for Teams
 
+**[Open the live website](https://allantrinidad-dot.github.io/kanban-board/)** · [Public GitHub repository](https://github.com/allantrinidad-dot/kanban-board) · [Three-minute demonstration and two-laptop checklist](docs/demonstration.md)
+
 Project 1 uses React, Vite, and Supabase Free. See [PLAN.md](PLAN.md) for the five-table schema, authentication, and Row Level Security policies. [AGENTS.md](AGENTS.md) records the professor's requirements and [PROMPTS.md](PROMPTS.md) contains task prompts.
 
 ## Run locally
@@ -37,7 +39,7 @@ In the Supabase dashboard, keep the Email provider and email confirmation enable
 - `http://localhost:5173/auth/confirm`
 - `http://localhost:5173/auth/recover`
 
-Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, `/account`, `/boards/<id>`, and `/invite`.
+Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. See the GitHub Pages deployment section for the production callback URLs and static route setup.
 
 The email flows use PKCE. Open a confirmation or recovery link in the same browser profile and at the same site origin where you submitted the form. If a link is expired or opened in a different browser, request a new one. Supabase's built-in mailer sends only to project team addresses and is rate-limited. Use an eligible test mailbox to verify actual delivery, or configure SMTP separately before offering public sign-up. [Redirect URL setup](https://supabase.com/docs/guides/auth/redirect-urls) · [Built-in mailer limits](https://supabase.com/docs/guides/auth/auth-smtp)
 
@@ -99,10 +101,49 @@ On a board, search task titles and descriptions or filter by assignee and due da
 
 Run `npm test`, `npm run lint`, `npm run build`, and `npm run check:supabase` from a configured checkout. Run the SQL files in [supabase/tests](supabase/tests) after all migrations in an isolated test database. See the [verification report and screenshots](docs/step-9-verification.md) for the hosted and browser results.
 
+## GitHub Pages deployment
+
+The [GitHub Actions workflow](.github/workflows/pages.yml) runs tests, lint, and the Pages build on pushes to `main`. The regular Vite build uses `/`. `npm run build:pages` targets `/kanban-board/` and generates a static entry page for each app route. A board’s ID is a query parameter on `/kanban-board/boards/`, which lets a static host serve refreshes and direct links with HTTP 200. Supabase decides whether the signed-in user can see the board.
+
+The GitHub repository variables are `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Deployments use the project URL and publishable key. Database passwords, service-role keys, and personal tokens belong outside the client bundle and repository.
+
+Open **Authentication → URL Configuration** for your Supabase project. In **Site URL**, enter the live site URL and select **Save changes**. Under **Redirect URLs**, select **Add URL** and add each exact production callback below, including the final slash. Keep the local callback entries if you develop locally.
+
+- `https://allantrinidad-dot.github.io/kanban-board/auth/confirm/`
+- `https://allantrinidad-dot.github.io/kanban-board/auth/recover/`
+
+## Database schema
+
+| Application table | Fields and purpose |
+| --- | --- |
+| `users` | `id`, `email`, and `name`. The profile ID references the Supabase Auth user. |
+| `boards` | `id`, `name`, and `owner_id`. Owners manage their boards. |
+| `board_members` | `board_id`, `user_id`, and `role`. Stores Owner, Editor, and Viewer access. |
+| `columns` | `id`, `board_id`, `title`, and `position`. A new board receives three columns in its creation transaction. |
+| `cards` | `id`, `column_id`, `title`, `description`, `assignee_id`, `due_date`, and `position`, plus the internal `board_id` used by constraints. |
+
+RLS protects all five application tables. A private invitations table holds hashed, expiring tokens. Apply the [SQL migrations](supabase/migrations) in filename order when configuring a new project. [PLAN.md](PLAN.md) describes the access and ordering rules.
+
+## Known limitations
+
+Board invitations use copyable links and manual email drafts. The built-in Supabase Auth mailer is limited to eligible project-team addresses and is rate-limited. Board changes appear on the other session after refresh or reopening the board. The physical-device checklist is in the [demonstration guide](docs/demonstration.md).
+
+## Codex contribution
+
+Codex implemented the React and Vite application, Supabase client and SQL migrations, authentication, board and task management, accessible ordering, invitations, responsive themes and filters, regression tests, and the deployment workflow. Codex also prepared the documentation and captures. The project owner supplied the requirements, applied the hosted migrations, and participated in live email verification.
+
+## Deployed screenshots
+
+[Desktop board](docs/deployed/desktop-board.png) · [Tablet dashboard](docs/deployed/tablet-dashboard.png) · [Mobile board](docs/deployed/mobile-board.png) · [Sign-in](docs/deployed/desktop-sign-in.png) · [Mobile sharing](docs/deployed/mobile-sharing.png)
+
+The [deployment verification report](docs/deployed-verification.md) records the two-account tests, browser checks, and remaining verification.
+
 ## Final testing checklist
 
 - [x] Verify delivery of live Supabase confirmation and password recovery emails and open both links with an eligible mailbox and the configured local callbacks.
 - [x] Verify the locally served production build, protected routes, and core flows with the hosted test project.
-- [ ] Verify the final deployment serves protected board and authentication routes when opened directly.
+- [x] Verify the deployed protected board and authentication routes, and public invitations, using two separate browser sessions.
+- [ ] Confirm live confirmation and recovery emails against the deployed callbacks.
+- [ ] Complete the professor’s physical two-laptop test.
 
 See the [React quickstart](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs) and [Supabase API key guide](https://supabase.com/docs/guides/getting-started/api-keys).

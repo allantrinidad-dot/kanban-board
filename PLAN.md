@@ -72,4 +72,8 @@ The auth screens, workspace, cards, and sharing controls share the same type, co
 
 The [verification report](docs/step-9-verification.md) records local database tests, two-account hosted regressions, browser and accessibility checks, timing samples, and screenshots. The project owner verified live confirmation and recovery links. Keep the [final testing checklist](README.md#final-testing-checklist) current through deployment.
 
+## Step 10 · Public deployment and submission
+
+The public repository deploys to GitHub Pages from `main`. The Pages build provides direct static entry points for authentication, invitations, the dashboard, and board links. The existing Supabase project supplies Auth and data under the same policies. Record verified production behavior and use the [demonstration guide](docs/demonstration.md) for the two-laptop acceptance test.
+
 Review, verify, and commit each task before starting another.

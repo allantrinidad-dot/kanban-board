@@ -36,6 +36,10 @@ Implement owner-only board sharing with expiring, single-use, hashed invitation 
 
 Polish all Project 1 screens with a consistent system, saved light and dark preferences, and task search and filters. Review and commit each working improvement. Run the existing SQL and two-account browser regressions, audit accessibility and credentials, verify live Auth emails where possible, and save real desktop, tablet, and mobile screenshots. Record actual browser coverage and limitations. Stop before deployment and Project 2.
 
+## Public deployment and submission
+
+Push the existing Project 1 history to a separate public repository and deploy it to GitHub Pages through Actions. Verify the Pages base path, direct links, Supabase callbacks, and shared-board access in separate browser sessions. Scan for credentials, capture deployed screenshots, and record the tested scope in the README and three-minute demonstration guide. Stop after Project 1.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.
