@@ -1,0 +1,240 @@
+import { useEffect, useState } from 'react'
+import { accountPath } from '../auth/auth.js'
+import BoardDialog from './BoardDialog.jsx'
+import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
+import './workspace.css'
+
+const boardPath = '/boards/'
+const boardIdFormat = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+const tileColors = ['lilac', 'mint', 'peach', 'sky']
+
+function WorkspaceMark({ className = '' }) {
+  return <span className={'workspace-mark ' + className} aria-hidden="true"><i /><i /><i /></span>
+}
+
+function BoardTile({ board, userId, index }) {
+  const color = tileColors[index % tileColors.length]
+
+  return (
+    <a href={boardPath + board.id} className="board-tile">
+      <div className={'tile-art ' + color} aria-hidden="true">
+        <WorkspaceMark />
+        <div className="tile-art-columns"><span /><span /><span /></div>
+      </div>
+      <div className="tile-info">
+        <div><h2>{board.name}</h2><p>{board.owner_id === userId ? 'Owned by you' : 'Shared board'}</p></div>
+        <span className="tile-arrow" aria-hidden="true">↗</span>
+      </div>
+    </a>
+  )
+}
+
+function WorkspaceBar({ profile, onLogout, loggingOut, detail }) {
+  const initial = Array.from(profile.name || profile.email || '?')[0].toUpperCase()
+
+  return (
+    <aside className="workspace-bar">
+      <a className="workspace-brand" href={accountPath}>
+        <WorkspaceMark />
+        <span>Kanban Board<small>for Teams</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <a className="workspace-nav" href={accountPath} aria-current={detail ? undefined : 'page'}>
+          <span aria-hidden="true">▦</span> Boards
+        </a>
+      </nav>
+      <div className="workspace-user">
+        <span className="workspace-avatar" aria-hidden="true">{initial}</span>
+        <span className="workspace-user-name" title={profile.name || profile.email}>{profile.name || profile.email}</span>
+        <button type="button" className="workspace-logout" onClick={onLogout} disabled={loggingOut}>
+          {loggingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+function BoardOverview({ board, owner, openDialog }) {
+  return (
+    <>
+      <header className="workspace-heading detail-heading">
+        <div>
+          <a href={accountPath} className="workspace-back">← All boards</a>
+          <h1>{board.name}</h1>
+          <p>{owner ? 'Organize this board into columns.' : 'You have access to view this shared board.'}</p>
+        </div>
+        {owner && (
+          <div className="workspace-actions">
+            <button type="button" className="workspace-button secondary" onClick={() => openDialog('renameBoard')}>Rename board</button>
+            <button type="button" className="workspace-button danger-outline" onClick={() => openDialog('deleteBoard')}>Delete board</button>
+          </div>
+        )}
+      </header>
+      <section className="board-columns" aria-labelledby="columns-heading">
+        <div className="section-heading">
+          <h2 id="columns-heading">Columns</h2>
+          {owner && <button className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}>＋ Add column</button>}
+        </div>
+        {board.columns.length ? (
+          <div className="column-grid">
+            {board.columns.map((column, index) => (
+              <article className={'column-tile ' + tileColors[index % tileColors.length]} key={column.id}>
+                <span className="column-marker" aria-hidden="true" />
+                <h3>{column.title}</h3>
+                {owner && (
+                  <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
+                    onClick={() => openDialog('renameColumn', column)}>Rename</button>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : <p className="workspace-empty">This board has no columns yet.</p>}
+      </section>
+    </>
+  )
+}
+
+const dialogSettings = {
+  createBoard: { title: 'Create a board', label: 'Board name', action: 'Create board' },
+  renameBoard: { title: 'Rename board', label: 'Board name', action: 'Save name' },
+  deleteBoard: { title: 'Delete board', action: 'Delete board' },
+  createColumn: { title: 'Add a column', label: 'Column name', action: 'Add column' },
+  renameColumn: { title: 'Rename column', label: 'Column name', action: 'Save name' },
+}
+
+export default function Workspace({ path, userId, profile, onLogout, loggingOut, logoutError }) {
+  const detail = path.startsWith(boardPath)
+  const boardId = detail ? path.slice(boardPath.length) : null
+  const [board, setBoard] = useState(null)
+  const [boards, setBoards] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [dialog, setDialog] = useState(null)
+  const [notice, setNotice] = useState(() =>
+    !detail && new URLSearchParams(window.location.search).get('board') === 'deleted' ? 'Board deleted.' : '')
+
+  useEffect(() => {
+    if (!detail && new URLSearchParams(window.location.search).get('board') === 'deleted') {
+      window.history.replaceState(null, '', accountPath)
+    }
+  }, [detail])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function load() {
+      try {
+        if (detail) {
+          const result = boardIdFormat.test(boardId) ? await loadBoard(boardId, controller.signal) : null
+          if (!controller.signal.aborted) setBoard(result)
+        } else {
+          const result = await loadBoards(controller.signal)
+          if (!controller.signal.aborted) setBoards(result)
+        }
+      } catch {
+        if (!controller.signal.aborted) setLoadError(true)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => controller.abort()
+  }, [attempt, boardId, detail])
+
+  function openDialog(kind, column) {
+    setNotice('')
+    setDialog({ kind, column })
+  }
+
+  async function save(value) {
+    switch (dialog.kind) {
+      case 'createBoard': {
+        const result = await createBoard(value)
+        setBoards(current => [...current, result].sort((first, second) => first.name.localeCompare(second.name)))
+        setNotice('Board created.')
+        break
+      }
+      case 'renameBoard': {
+        const result = await renameBoard(board.id, value)
+        setBoard(current => ({ ...current, name: result.name }))
+        setNotice('Board renamed.')
+        break
+      }
+      case 'deleteBoard':
+        await deleteBoard(board.id)
+        window.location.replace(accountPath + '?board=deleted')
+        return
+      case 'createColumn': {
+        const position = Math.max(-1, ...board.columns.map(column => column.position)) + 1
+        const result = await createColumn(board.id, value, position)
+        setBoard(current => ({ ...current, columns: [...current.columns, result] }))
+        setNotice('Column added.')
+        break
+      }
+      case 'renameColumn': {
+        const result = await renameColumn(board.id, dialog.column.id, value)
+        setBoard(current => ({ ...current, columns: current.columns.map(column => column.id === result.id ? result : column) }))
+        setNotice('Column renamed.')
+        break
+      }
+    }
+    setDialog(null)
+  }
+
+  return (
+    <div className="workspace">
+      <WorkspaceBar profile={profile} onLogout={onLogout} loggingOut={loggingOut} detail={detail} />
+      <main className="workspace-main">
+        {!detail && (
+          <header className="workspace-heading dashboard-heading">
+            <div><h1>Your boards</h1><p>Open a board or create one for your next project.</p></div>
+            <button type="button" className="workspace-button accent" onClick={() => openDialog('createBoard')} disabled={loading || loadError}>＋ New board</button>
+          </header>
+        )}
+        {logoutError && <p className="notice notice-error" role="alert">{logoutError}</p>}
+        {notice && <p className="notice workspace-notice" role="status">{notice}</p>}
+        {loading && <p className="workspace-empty" role="status">Loading {detail ? 'board' : 'boards'}…</p>}
+        {loadError && (
+          <div className="workspace-empty">
+            <p role="alert">Couldn’t load {detail ? 'this board' : 'your boards'}.</p>
+            <button type="button" className="workspace-button secondary" onClick={() => {
+              setLoadError(false)
+              setLoading(true)
+              setAttempt(attempt + 1)
+            }}>Try again</button>
+          </div>
+        )}
+        {!loading && !loadError && detail && (board ? (
+          <BoardOverview board={board} owner={board.owner_id === userId} openDialog={openDialog} />
+        ) : (
+          <section className="workspace-empty">
+            <h1>Board unavailable</h1>
+            <p>This board is private or may have been deleted.</p>
+            <a href={accountPath}>Back to your boards</a>
+          </section>
+        ))}
+        {!loading && !loadError && !detail && (
+          boards.length ? (
+            <div className="board-grid">
+              {boards.map((item, index) => <BoardTile key={item.id} board={item} userId={userId} index={index} />)}
+            </div>
+          ) : (
+            <section className="workspace-empty dashboard-empty">
+              <WorkspaceMark />
+              <h2>No boards yet</h2>
+              <p>Create a board to get started.</p>
+            </section>
+          )
+        )}
+      </main>
+      {dialog && (
+        <BoardDialog {...dialogSettings[dialog.kind]}
+          initialValue={dialog.column?.title ?? (dialog.kind === 'renameBoard' ? board.name : '')}
+          deleteName={dialog.kind === 'deleteBoard' ? board.name : undefined}
+          onClose={() => setDialog(null)} onSubmit={save} />
+      )}
+    </div>
+  )
+}

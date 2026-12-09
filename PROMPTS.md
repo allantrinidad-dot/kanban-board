@@ -16,6 +16,10 @@ Apply the five-table migration to the existing Supabase Free project. Verify Aut
 
 Implement responsive sign-up, login, email confirmation, password recovery, and a protected account page using Supabase Auth and the existing profile trigger. Verify registration, invalid credentials, session refresh, logout, and protected access with two hosted test accounts. Record email-delivery limits separately from browser and API results. Keep database policies in place and stop at Step 4.
 
+## Board management
+
+Build the responsive board dashboard and column editor with Supabase persistence. Create the three default columns atomically with each new board, preserve owner and membership policies, and confirm board deletion. Verify create, rename, delete, column management, and refresh persistence. Use two hosted Auth accounts to verify private-board isolation. Keep live email delivery on the final testing checklist and stop at Step 5.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.

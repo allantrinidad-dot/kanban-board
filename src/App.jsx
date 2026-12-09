@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
+import Workspace from './boards/Workspace.jsx'
 import {
   accountPath, clearRecovery, confirmPath, exchangeEmailLink,
   hasRecoverySession, loginPath, recoveryPath,
@@ -36,7 +37,7 @@ async function endSession(scope = 'local') {
   clearRecovery()
 }
 
-function Account({ userId }) {
+function Account({ userId, path }) {
   const [profile, setProfile] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [logoutError, setLogoutError] = useState('')
@@ -88,12 +89,14 @@ function Account({ userId }) {
     }
   }
 
-  if (!profile && !loadError) return <p role="status">Verifying your session…</p>
+  if (profile) {
+    return <Workspace path={path} userId={userId} profile={profile} onLogout={logout} loggingOut={busy} logoutError={logoutError} />
+  }
+  if (!loadError) return <AuthLayout><p role="status">Verifying your session…</p></AuthLayout>
 
   return (
-    <div className="auth-card account-card">
-      <h1>{profile ? (profile.name ? `Hello, ${profile.name}` : 'You’re signed in') : 'Account unavailable'}</h1>
-      {profile && <p className="intro">{profile.email}</p>}
+    <AuthLayout><div className="auth-card account-card">
+      <h1>Account unavailable</h1>
       {loadError && <p className="notice notice-error" role="alert">{loadError}</p>}
       {logoutError && <p className="notice notice-error" role="alert">{logoutError}</p>}
       {loadError && (
@@ -105,7 +108,7 @@ function Account({ userId }) {
       <button type="button" className="primary-button" onClick={logout} disabled={busy}>
         {busy ? 'Signing out…' : 'Sign out'}
       </button>
-    </div>
+    </div></AuthLayout>
   )
 }
 
@@ -166,6 +169,7 @@ function EmailCallback({ path, session }) {
 export default function App() {
   const path = window.location.pathname
   const { ready, session } = useSession()
+  const protectedRoute = path === accountPath || path.startsWith('/boards/')
   let content
 
   if (!supabase) {
@@ -176,11 +180,11 @@ export default function App() {
     content = <EmailCallback path={path} session={session} />
   } else if (session && hasRecoverySession(session.user.id)) {
     content = <Redirect to={recoveryPath} />
-  } else if (session && path === accountPath) {
-    content = <Account key={session.user.id} userId={session.user.id} />
+  } else if (session && protectedRoute) {
+    return <Account key={session.user.id} userId={session.user.id} path={path} />
   } else if (session) {
     content = <Redirect to={accountPath} />
-  } else if (path === accountPath) {
+  } else if (protectedRoute) {
     content = <Redirect to={loginPath} />
   } else {
     const mode = path === '/signup' ? 'signup' : path === '/forgot-password' ? 'forgot' : 'login'

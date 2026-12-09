@@ -34,12 +34,18 @@ The React app includes sign-up, login, and password recovery screens. Registrati
 
 Review responsive layouts and form states in a browser. Verify login, invalid credentials, refresh persistence, profile display, logout, and protected routing with two confirmed test users. Verify actual email delivery separately using an eligible mailbox and the exact callback URLs in [README.md](README.md).
 
+## Step 5 · Board management
+
+The protected dashboard lists boards visible to the signed-in user under the existing RLS policies. Owners can create, rename, and delete their boards, and add and rename columns. Shared members can open boards and see their columns. The workspace requests confirmation before deleting a board.
+
+The default-column trigger runs after the existing owner-membership trigger and uses the existing column-insert policy. Adding the board, membership, and default columns succeeds or rolls back as one transaction. The three default positions are 0, 1, and 2. Existing boards keep their existing columns.
+
+Verify the atomic failure case locally and the board and column lifecycle on hosted Supabase. With two real Auth accounts, verify private-board isolation, authorized view-only access, and persisted changes after refresh. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
+
 ## Proposed task order
 
-1. Board creation and owner management interface.
-2. Teammate invitation and acceptance workflow.
-3. Column management.
-4. Card management.
-5. Card movement and ordering.
+1. Teammate invitation and acceptance workflow.
+2. Card management.
+3. Card movement and ordering.
 
 Review, verify, and commit each task before starting another.

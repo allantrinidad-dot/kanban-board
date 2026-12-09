@@ -37,7 +37,7 @@ In the Supabase dashboard, keep the Email provider and email confirmation enable
 - `http://localhost:5173/auth/confirm`
 - `http://localhost:5173/auth/recover`
 
-Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, and `/account`.
+Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, `/account`, and `/boards/<id>`.
 
 The email flows use PKCE. Open a confirmation or recovery link in the same browser profile and at the same site origin where you submitted the form. If a link is expired or opened in a different browser, request a new one. Supabase's built-in mailer sends only to project team addresses and is rate-limited. Use an eligible test mailbox to verify actual delivery, or configure SMTP separately before offering public sign-up. [Redirect URL setup](https://supabase.com/docs/guides/auth/redirect-urls) · [Built-in mailer limits](https://supabase.com/docs/guides/auth/auth-smtp)
 
@@ -56,5 +56,18 @@ For a smoke test:
 4. In a fresh SQL Editor query, paste and run the entire [permission and persistence test](supabase/tests/kanban_permissions.sql). Expect `Kanban permissions and persistence passed`. The test uses two separate temporary Auth records with simulated authenticated claims and also checks the anonymous role. It commits one test card, reads it from a new transaction as the second account, then deletes both fixtures and their board data. Keep the whole file in a single Run so all transactions use the same database session. If execution stops after the first commit, remove only the two fixture accounts (`kanban-updated@example.invalid` and `kanban-teammate@example.invalid`) in **Authentication → Users** before retrying.
 
 If you later switch from SQL Editor to the Supabase CLI, reconcile the applied migration version in the CLI migration history before running `db push`. The SQL Editor applies the SQL without recording a CLI migration entry.
+
+## Manage boards and columns
+
+For a fresh Supabase project, run the [default-column migration](supabase/migrations/20261209000200_board_default_columns.sql) in SQL Editor after the base schema. Run each migration once in filename order. The database inserts the owner membership and the three default columns in the same transaction as the new board. Existing boards keep their existing columns.
+
+Sign in to open your board dashboard at `/account`. Create a board, open it, then use the board or column controls to make changes. Only the owner sees editing controls. Authorized teammates can open shared boards and view their columns. When deleting a board, verify the name in the confirmation dialog before confirming.
+
+For a smoke test, create a board and check the order of **To Do**, **In Progress**, and **Done**. Rename the board, add and rename a column, and refresh to verify persistence. With a second disposable account, verify the private board is absent from the dashboard and unavailable by its direct URL. Test that canceling deletion keeps the board, then confirm deletion and refresh to verify it stays gone. The [local SQL test](supabase/tests/board_defaults.sql) deliberately fails a default-column insert and checks that the whole board transaction rolls back.
+
+## Final testing checklist
+
+- [ ] Verify delivery of real Supabase confirmation and password recovery emails with an eligible mailbox and the configured callback URLs.
+- [ ] Verify the final deployment serves protected board and authentication routes when opened directly.
 
 See the [React quickstart](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs) and [Supabase API key guide](https://supabase.com/docs/guides/getting-started/api-keys).
