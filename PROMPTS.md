@@ -12,10 +12,10 @@ Configure the existing Free project's URL and publishable key in the ignored `.e
 
 Apply the five-table migration to the existing Supabase Free project. Verify Auth profile creation, board isolation, owner-controlled roles, ordering, and assignment constraints with two independent test identities. Check persistence through a fresh session. Run lint and the production build, review the changes, and commit after hosted verification. Stop at Step 3.
 
+## User authentication
+
+Implement responsive sign-up, login, email confirmation, password recovery, and a protected account page using Supabase Auth and the existing profile trigger. Verify registration, invalid credentials, session refresh, logout, and protected access with two hosted test accounts. Record email-delivery limits separately from browser and API results. Keep database policies in place and stop at Step 4.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.
-
-## First proposed feature
-
-Implement the email authentication interface using Supabase Auth and the existing database profile trigger. Verify sign-up, confirmation, sign-in, sign-out, and profile isolation. Review the change and commit it.

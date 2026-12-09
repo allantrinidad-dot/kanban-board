@@ -28,13 +28,18 @@ The membership design gives future invitations a narrow grant target. A future a
 
 Run the [permission checks](supabase/tests/kanban_permissions.sql) under the two fixture identities and the anonymous role. The test commits a fixture card, reads it in a new transaction under the second identity, and removes the fixtures. See [README.md](README.md) for the hosted verification steps.
 
+## Step 4 · User authentication
+
+The React app includes sign-up, login, and password recovery screens. Registration passes the name to the existing Auth profile trigger. Supabase Auth handles credentials, email confirmation, PKCE callbacks, and token refresh. The account route verifies the current user with Auth before reading the user's profile through the existing RLS policy. Recovery links open a dedicated password form, and successful recovery signs out all sessions so the user can sign in with the new password.
+
+Review responsive layouts and form states in a browser. Verify login, invalid credentials, refresh persistence, profile display, logout, and protected routing with two confirmed test users. Verify actual email delivery separately using an eligible mailbox and the exact callback URLs in [README.md](README.md).
+
 ## Proposed task order
 
-1. Email authentication interface using the existing profile trigger.
-2. Board creation and owner management interface.
-3. Teammate invitation and acceptance workflow.
-4. Column management.
-5. Card management.
-6. Card movement and ordering.
+1. Board creation and owner management interface.
+2. Teammate invitation and acceptance workflow.
+3. Column management.
+4. Card management.
+5. Card movement and ordering.
 
 Review, verify, and commit each task before starting another.

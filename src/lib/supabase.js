@@ -10,4 +10,11 @@ const isConfigured =
   publishableKey?.startsWith('sb_publishable_') &&
   publishableKey !== 'sb_publishable_your_key'
 
-export const supabase = isConfigured ? createClient(url, publishableKey) : null
+export const supabase = isConfigured ? createClient(url, publishableKey, {
+  auth: {
+    flowType: 'pkce',
+    detectSessionInUrl: false,
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+}) : null

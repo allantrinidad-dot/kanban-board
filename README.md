@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The starter page loads before the Supabase project is configured. Run `npm run lint` and `npm run build` to check the setup.
+Open the local URL printed by Vite. The app shows a setup message until Supabase is configured. Run `npm run lint` and `npm run build` to check the setup.
 
 ## Connect Supabase Free
 
 1. Open your Free project in the [Supabase dashboard](https://supabase.com/dashboard).
 2. Open **Connect** or **Copy project URL and API keys**. Copy the **Project URL** and **Publishable key** (`sb_publishable_`).
 3. If needed, run `cp -n .env.example .env.local` in this project folder. In `.env.local`, set `VITE_SUPABASE_URL` to the Project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to the publishable key.
-4. Restart Vite. The setup page reports when the client is configured.
+4. Restart Vite. Sign-in becomes available when the client is configured.
 
 Vite bundles `VITE_` values in frontend code. Keep the database password, secret key, legacy `service_role` key, and personal access tokens out of frontend environment variables. Git ignores `.env.local`.
 
@@ -29,6 +29,24 @@ npm run check:supabase
 ```
 
 The check prints status only. Auth should return HTTP 200. Before the schema is applied, the Data API reports a missing `boards` table (HTTP 404, `PGRST205`). After migration, the expected result is denied anonymous access (HTTP 401 or 403, `42501`).
+
+## Configure and test authentication
+
+In the Supabase dashboard, keep the Email provider and email confirmation enabled. Under **Authentication → URL Configuration → Redirect URLs**, add both callback URLs for the exact local origin you use.
+
+- `http://localhost:5173/auth/confirm`
+- `http://localhost:5173/auth/recover`
+
+Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, and `/account`.
+
+The email flows use PKCE. Open a confirmation or recovery link in the same browser profile and at the same site origin where you submitted the form. If a link is expired or opened in a different browser, request a new one. Supabase's built-in mailer sends only to project team addresses and is rate-limited. Use an eligible test mailbox to verify actual delivery, or configure SMTP separately before offering public sign-up. [Redirect URL setup](https://supabase.com/docs/guides/auth/redirect-urls) · [Built-in mailer limits](https://supabase.com/docs/guides/auth/auth-smtp)
+
+For a smoke test:
+
+1. Open `/account` in a signed-out browser. It should redirect to sign-in.
+2. Register with a name and an eligible test email, open the confirmation link, and check that the account page displays the name.
+3. Use two disposable confirmed Auth accounts in separate browser profiles. For each account, try an invalid password, sign in correctly, refresh `/account`, then sign out and revisit `/account`. The account page verifies the session with Supabase and reads the user's own profile under the existing RLS policy.
+4. From sign-in, request a reset, follow the email link in the same browser, set a new password, and sign in again. Keep test passwords in locally ignored files or a password manager. Use the dashboard's **Create new user** if you need to provision disposable confirmed accounts separately from the email-delivery test.
 
 ## Apply the database schema
 
