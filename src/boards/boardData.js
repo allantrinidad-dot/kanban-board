@@ -13,10 +13,11 @@ export async function loadBoards(signal) {
   return unwrap(await supabase.from('boards').select(boardFields).order('name').order('id').abortSignal(signal))
 }
 
-export async function loadBoard(id, signal) {
+export async function loadBoard(id, userId, signal) {
   return unwrap(await supabase.from('boards')
-    .select(boardFields + ',columns(' + columnFields + ')')
+    .select(boardFields + ',columns(' + columnFields + '),board_members(role)')
     .eq('id', id)
+    .eq('board_members.user_id', userId)
     .order('position', { referencedTable: 'columns' })
     .order('id', { referencedTable: 'columns' })
     .abortSignal(signal)

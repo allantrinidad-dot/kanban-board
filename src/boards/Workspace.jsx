@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { accountPath } from '../auth/auth.js'
+import TaskColumns from '../cards/TaskColumns.jsx'
 import BoardDialog from './BoardDialog.jsx'
 import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
 import './workspace.css'
@@ -55,13 +56,14 @@ function WorkspaceBar({ profile, onLogout, loggingOut, detail }) {
 }
 
 function BoardOverview({ board, owner, openDialog }) {
+  const canEdit = owner || board.board_members[0]?.role === 'editor'
   return (
     <>
       <header className="workspace-heading detail-heading">
         <div>
           <a href={accountPath} className="workspace-back">← All boards</a>
           <h1>{board.name}</h1>
-          <p>{owner ? 'Organize this board into columns.' : 'You have access to view this shared board.'}</p>
+          <p>{canEdit ? 'Organize tasks across this board’s columns.' : 'You have access to view this shared board.'}</p>
         </div>
         {owner && (
           <div className="workspace-actions">
@@ -76,18 +78,8 @@ function BoardOverview({ board, owner, openDialog }) {
           {owner && <button className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}>＋ Add column</button>}
         </div>
         {board.columns.length ? (
-          <div className="column-grid">
-            {board.columns.map((column, index) => (
-              <article className={'column-tile ' + tileColors[index % tileColors.length]} key={column.id}>
-                <span className="column-marker" aria-hidden="true" />
-                <h3>{column.title}</h3>
-                {owner && (
-                  <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
-                    onClick={() => openDialog('renameColumn', column)}>Rename</button>
-                )}
-              </article>
-            ))}
-          </div>
+          <TaskColumns board={board} owner={owner} canEdit={canEdit}
+            onRenameColumn={column => openDialog('renameColumn', column)} />
         ) : <p className="workspace-empty">This board has no columns yet.</p>}
       </section>
     </>
@@ -126,7 +118,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
     async function load() {
       try {
         if (detail) {
-          const result = boardIdFormat.test(boardId) ? await loadBoard(boardId, controller.signal) : null
+          const result = boardIdFormat.test(boardId) ? await loadBoard(boardId, userId, controller.signal) : null
           if (!controller.signal.aborted) setBoard(result)
         } else {
           const result = await loadBoards(controller.signal)
@@ -141,7 +133,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
 
     void load()
     return () => controller.abort()
-  }, [attempt, boardId, detail])
+  }, [attempt, boardId, detail, userId])
 
   function openDialog(kind, column) {
     setNotice('')

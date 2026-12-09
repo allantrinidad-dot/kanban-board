@@ -45,7 +45,7 @@ export default function BoardDialog({ title, label, initialValue = '', deleteNam
     <dialog ref={dialog} className="workspace-dialog" aria-labelledby="workspace-dialog-title"
       aria-describedby={deleting ? 'workspace-dialog-description' : undefined} onCancel={cancel}>
       <h2 id="workspace-dialog-title">{title}</h2>
-      {deleting && <p id="workspace-dialog-description">Delete <strong>{deleteName}</strong> and its columns? This action is permanent.</p>}
+      {deleting && <p id="workspace-dialog-description">Delete <strong>{deleteName}</strong> and its columns and tasks? This action is permanent.</p>}
       <form onSubmit={submit} noValidate aria-busy={busy}>
         {!deleting && (
           <div className="field">

@@ -1,0 +1,99 @@
+.board-columns > .workspace-empty { margin-bottom: 1rem; }
+
+.column-tile.task-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .7rem;
+  background: color-mix(in srgb, var(--tile) 29%, white);
+}
+
+.task-column-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2rem;
+}
+
+.task-column-header .column-rename { grid-column: auto; }
+.task-list { display: grid; gap: .55rem; }
+.task-empty {
+  margin: 0;
+  padding: .65rem;
+  border: 1px dashed var(--line);
+  border-radius: .55rem;
+  color: var(--quiet);
+  font-size: .82rem;
+  text-align: center;
+}
+
+.task-card {
+  display: grid;
+  min-width: 0;
+  gap: .6rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .62rem;
+  background: #fff;
+  box-shadow: 0 .2rem .5rem #26183e08;
+  color: var(--ink);
+  text-align: left;
+}
+
+.task-card:hover { border-color: #bfa9ea; }
+.task-card.overdue { border-inline-start: .2rem solid #ae3c57; }
+.task-card-title { font-size: .92rem; font-weight: 730; overflow-wrap: anywhere; }
+.task-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.task-assignee, .task-deadline {
+  min-width: 0;
+  padding: .24rem .4rem;
+  border-radius: .35rem;
+  background: #f1ecfa;
+  color: #544373;
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+.task-deadline { background: #eeedf1; color: #4d485c; }
+.overdue .task-deadline { background: #f9e8ed; color: #90263f; }
+
+.add-task {
+  padding: .45rem .35rem;
+  min-height: 2.2rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: #583b9e;
+  text-align: left;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.add-task:hover { background: #efe7fa; }
+
+.task-dialog { width: min(calc(100% - 2rem), 35rem); }
+.task-dialog h2 { overflow-wrap: anywhere; }
+.task-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.task-field-wide { grid-column: 1 / -1; }
+.task-fields select, .task-fields textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.15rem;
+  padding: .7rem .86rem;
+  border: 1px solid var(--border);
+  border-radius: .62rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.task-fields textarea { resize: vertical; }
+.task-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: 0; }
+.task-detail dt { color: var(--quiet); font-size: .8rem; font-weight: 680; }
+.task-detail dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.task-description { grid-column: 1 / -1; padding-top: .8rem; border-top: 1px solid var(--line); }
+.task-description dd { white-space: pre-wrap; }
+.task-overdue-text { color: #90263f; }
+
+@media (max-width: 32rem) {
+  .task-fields, .task-detail { grid-template-columns: minmax(0, 1fr); }
+}

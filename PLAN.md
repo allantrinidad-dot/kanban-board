@@ -42,10 +42,17 @@ The default-column trigger runs after the existing owner-membership trigger and 
 
 Verify the atomic failure case locally and the board and column lifecycle on hosted Supabase. With two real Auth accounts, verify private-board isolation, authorized view-only access, and persisted changes after refresh. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
 
+## Step 6 · Task card management
+
+Board columns show task cards with assignees and due dates. The details dialog provides the description and edit or delete controls for owners and editors. Viewers can read details. The form validates titles, prevents a second submission while saving, and uses a column dropdown for moves.
+
+The save function runs with the caller’s existing database rights. It preserves positions for in-column edits and appends new or moved cards under a transaction lock per destination column. The roster function exposes only IDs and names of members on an authorized board. Existing profile, board, and card policies and the assignment foreign key remain in force.
+
+Verify the full card lifecycle and refresh persistence on hosted Supabase using separate Auth accounts. Check editor, viewer, and nonmember behavior, assignment restrictions, and concurrent appends. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
+
 ## Proposed task order
 
 1. Teammate invitation and acceptance workflow.
-2. Card management.
-3. Card movement and ordering.
+2. Drag-and-drop card movement and ordering.
 
 Review, verify, and commit each task before starting another.

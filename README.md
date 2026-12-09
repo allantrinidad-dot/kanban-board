@@ -65,6 +65,14 @@ Sign in to open your board dashboard at `/account`. Create a board, open it, the
 
 For a smoke test, create a board and check the order of **To Do**, **In Progress**, and **Done**. Rename the board, add and rename a column, and refresh to verify persistence. With a second disposable account, verify the private board is absent from the dashboard and unavailable by its direct URL. Test that canceling deletion keeps the board, then confirm deletion and refresh to verify it stays gone. The [local SQL test](supabase/tests/board_defaults.sql) deliberately fails a default-column insert and checks that the whole board transaction rolls back.
 
+## Manage task cards
+
+For a fresh Supabase project, run the [card management migration](supabase/migrations/20261209000300_card_management.sql) after the base schema and default-column migration. On an existing project, apply only pending migrations. The card migration adds a board roster containing member IDs and names, and a save function that runs under the caller’s existing Row Level Security permissions.
+
+Owners and editors can use **Add task**, then enter a title and optional description, assignee, and due date. Click a card to read its details. In **Edit task**, use the **Column** dropdown to move it. New and moved cards append to the destination column. Editing in place keeps the original position. Due dates are calendar dates, and past dates show an **Overdue** label. Review the task title before confirming deletion.
+
+Viewers can open card details. Assignee choices come from the board roster, and the database rejects assignments outside it. The [local SQL test](supabase/tests/card_management.sql) covers saved fields, movement, and role and roster restrictions. For a hosted smoke test, create and edit a card, move it, refresh the board, and test both cancellation and confirmed deletion. Use the owner and a separate disposable member account to verify editor, viewer, and revoked access.
+
 ## Final testing checklist
 
 - [ ] Verify delivery of real Supabase confirmation and password recovery emails with an eligible mailbox and the configured callback URLs.

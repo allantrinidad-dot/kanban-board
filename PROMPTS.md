@@ -20,6 +20,10 @@ Implement responsive sign-up, login, email confirmation, password recovery, and 
 
 Build the responsive board dashboard and column editor with Supabase persistence. Create the three default columns atomically with each new board, preserve owner and membership policies, and confirm board deletion. Verify create, rename, delete, column management, and refresh persistence. Use two hosted Auth accounts to verify private-board isolation. Keep live email delivery on the final testing checklist and stop at Step 5.
 
+## Task card management
+
+Add responsive task cards and a details dialog with title, description, board-member assignment, and due date. Support creation, editing, deletion confirmation, and moving by column dropdown with persisted positions. Preserve database access policies and verify the owner, editor, viewer, and nonmember cases on hosted Supabase. Keep live authentication email delivery on the final testing checklist and stop before drag-and-drop or invitations.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.
