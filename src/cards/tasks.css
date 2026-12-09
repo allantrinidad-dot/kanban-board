@@ -239,3 +239,15 @@
 @media (max-width: 23rem) {
   .task-filter-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+.task-card { position: relative; }
+.task-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.task-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.task-open:focus-visible { outline: none; }
+.task-card:has(.task-open:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -14,27 +14,28 @@ import './tasks.css'
 
 const columnColors = ['lilac', 'mint', 'peach', 'sky']
 
-function TaskContents({ card, member }) {
+function TaskMetadata({ card, member, id }) {
   const overdue = isOverdue(card.due_date)
   return (
-    <>
-      <span className="task-card-title">{card.title}</span>
-      <span className="task-card-meta">
-        <span className="task-assignee"><UserRound size={13} aria-hidden="true" />{member ? assigneeName(member) : 'Unassigned'}</span>
-        {card.due_date && <time dateTime={card.due_date} className="task-deadline">
-          <CalendarDays size={13} aria-hidden="true" />{overdue ? 'Overdue · ' : ''}{formatDueDate(card.due_date)}
-        </time>}
-      </span>
-    </>
+    <span className="task-card-meta" id={id}>
+      <span className="task-assignee"><UserRound size={13} aria-hidden="true" />{member ? assigneeName(member) : 'Unassigned'}</span>
+      {card.due_date && <time dateTime={card.due_date} className="task-deadline">
+        <CalendarDays size={13} aria-hidden="true" />{overdue ? 'Overdue · ' : ''}{formatDueDate(card.due_date)}
+      </time>}
+    </span>
   )
 }
 
 function TaskTile({ card, member, open }) {
+  const metaId = 'task-meta-' + card.id
   return (
-    <button type="button" className={'task-card' + (isOverdue(card.due_date) ? ' overdue' : '')} onClick={open}
-      aria-label={'View task: ' + card.title}>
-      <TaskContents card={card} member={member} />
-    </button>
+    <div className={'task-card' + (isOverdue(card.due_date) ? ' overdue' : '')}>
+      <button type="button" className="task-open" onClick={open} aria-label={'View task: ' + card.title}
+        aria-describedby={metaId}>
+        <span className="task-card-title">{card.title}</span>
+      </button>
+      <TaskMetadata card={card} member={member} id={metaId} />
+    </div>
   )
 }
 
@@ -166,8 +167,10 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
       )}
       <CardDragArea editable={reorderable} handlers={dragging}
         preview={dragging.active?.input === 'pointer' && activeCard ? (
-          <div className="task-card task-drag-preview"><TaskContents
-            card={activeCard} member={members.get(activeCard.assignee_id)} /></div>
+          <div className="task-card task-drag-preview">
+            <span className="task-card-title">{activeCard.title}</span>
+            <TaskMetadata card={activeCard} member={members.get(activeCard.assignee_id)} />
+          </div>
         ) : null}>
         <div className="column-grid" ref={grid}>
           {board.columns.map((column, index) => {
