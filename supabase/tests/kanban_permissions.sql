@@ -139,8 +139,8 @@ select pg_temp.expect_error($q$update public.cards set column_id = current_setti
   where id = current_setting('kanban_test.card')::uuid$q$, '23503');
 select pg_temp.expect_rows($q$update public.columns set position = 4
   where id = current_setting('kanban_test.next_column')::uuid$q$, 0);
-select pg_temp.expect_rows($q$delete from public.columns
-  where id = current_setting('kanban_test.next_column')::uuid$q$, 0);
+select pg_temp.expect_error($q$select public.delete_board_column(
+  current_setting('kanban_test.board')::uuid, current_setting('kanban_test.next_column')::uuid)$q$, '42501');
 
 select pg_temp.use_account('bca10000-0000-4000-8000-000000000001');
 select pg_temp.expect_rows($q$select id from public.cards

@@ -51,3 +51,10 @@ export async function renameColumn(boardId, columnId, title) {
     .select(columnFields)
     .single())
 }
+
+export async function deleteColumn(boardId, columnId) {
+  unwrap(await supabase.rpc('delete_board_column', {
+    target_board_id: boardId,
+    target_column_id: columnId,
+  }))
+}

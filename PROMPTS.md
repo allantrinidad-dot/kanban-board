@@ -40,6 +40,10 @@ Polish all Project 1 screens with a consistent system, saved light and dark pref
 
 Push the existing Project 1 history to a separate public repository and deploy it to GitHub Pages through Actions. Verify the Pages base path, direct links, Supabase callbacks, and shared-board access in separate browser sessions. Scan for credentials, capture deployed screenshots, and record the tested scope in the README and three-minute demonstration guide. Stop after Project 1.
 
+## Delete a column
+
+Add an owner-only trash control beside the column rename icon. Confirm before deleting and preserve every task, the last remaining column, and the order of surviving columns. Verify permissions, cancellation, persistence, and desktop and mobile behavior on disposable boards. Run SQL and JavaScript regressions, lint, and production builds, then commit, push, and verify Pages.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.

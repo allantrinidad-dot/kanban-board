@@ -76,4 +76,8 @@ The [verification report](docs/step-9-verification.md) records local database te
 
 The public repository deploys to GitHub Pages from `main`. The Pages build provides direct static entry points for authentication, invitations, the dashboard, and board links. The existing Supabase project supplies Auth and data under the same policies. Record verified production behavior and use the [demonstration guide](docs/demonstration.md) for the two-laptop acceptance test.
 
+## Column deletion
+
+Owners can confirm deletion of an empty column when the board has another column. The database function verifies ownership and serializes deletion with card movement and other column deletions. A foreign key protects cards, and existing whole-board deletion still cascades to its cards. Surviving columns retain their positions. Test with disposable boards only.
+
 Review, verify, and commit each task before starting another.

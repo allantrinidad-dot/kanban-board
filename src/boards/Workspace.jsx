@@ -8,7 +8,7 @@ import BoardIllustration from '../ui/BoardIllustration.jsx'
 import Skeleton from '../ui/Skeleton.jsx'
 import TaskColumns from '../cards/TaskColumns.jsx'
 import BoardDialog from './BoardDialog.jsx'
-import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
+import { createBoard, createColumn, deleteBoard, deleteColumn, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
 import './workspace.css'
 
 const boardPath = '/boards/'
@@ -83,11 +83,14 @@ function BoardOverview({ board, owner, openDialog }) {
       <section className="board-columns" aria-labelledby="columns-heading">
         <div className="section-heading">
           <h2 id="columns-heading">Columns</h2>
-          {owner && <button className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}><Plus size={17} aria-hidden="true" /> Add column</button>}
+          {owner && <button id="add-board-column" className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}><Plus size={17} aria-hidden="true" /> Add column</button>}
         </div>
         {board.columns.length ? (
           <TaskColumns board={board} owner={owner} canEdit={canEdit}
-            onRenameColumn={column => openDialog('renameColumn', column)} />
+            onRenameColumn={column => openDialog('renameColumn', column)}
+            onDeleteColumn={(column, hasTasks) => openDialog('deleteColumn', column,
+              board.columns.length <= 1 ? 'A board must keep at least one column.'
+                : hasTasks ? 'Move or remove all tasks in this column before deleting it.' : '')} />
         ) : <p className="workspace-empty">This board has no columns yet.</p>}
       </section>
       {sharing && owner && <ShareBoard board={board} onClose={() => setSharing(false)} />}
@@ -101,6 +104,17 @@ const dialogSettings = {
   deleteBoard: { title: 'Delete board', action: 'Delete board' },
   createColumn: { title: 'Add a column', label: 'Column name', action: 'Add column' },
   renameColumn: { title: 'Rename column', label: 'Column name', action: 'Save name' },
+  deleteColumn: { title: 'Delete column', action: 'Delete column', submitError: columnDeleteError },
+}
+
+function columnDeleteError(error) {
+  switch (error?.code) {
+    case '23503': return 'Move or remove all tasks in this column before deleting it.'
+    case 'PT409': return 'A board must keep at least one column.'
+    case '42501': return 'Only the board owner can delete columns.'
+    case 'P0002': return 'This column is no longer available. Refresh the board to see the latest columns.'
+    default: return 'Couldn’t delete the column. Try again.'
+  }
 }
 
 export default function Workspace({ path, userId, profile, onLogout, loggingOut, logoutError }) {
@@ -120,6 +134,10 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
       window.history.replaceState(null, '', sitePath(accountPath))
     }
   }, [detail])
+
+  useEffect(() => {
+    if (notice === 'Column deleted.') document.getElementById('add-board-column')?.focus()
+  }, [notice])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -144,9 +162,9 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
     return () => controller.abort()
   }, [attempt, boardId, detail, userId])
 
-  function openDialog(kind, column) {
+  function openDialog(kind, column, blockedReason) {
     setNotice('')
-    setDialog({ kind, column })
+    setDialog({ kind, column, blockedReason })
   }
 
   async function save(value) {
@@ -180,6 +198,11 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
         setNotice('Column renamed.')
         break
       }
+      case 'deleteColumn':
+        await deleteColumn(board.id, dialog.column.id)
+        setBoard(current => ({ ...current, columns: current.columns.filter(column => column.id !== dialog.column.id) }))
+        setNotice('Column deleted.')
+        break
     }
     setDialog(null)
   }
@@ -246,7 +269,8 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
       {dialog && (
         <BoardDialog {...dialogSettings[dialog.kind]}
           initialValue={dialog.column?.title ?? (dialog.kind === 'renameBoard' ? board.name : '')}
-          deleteName={dialog.kind === 'deleteBoard' ? board.name : undefined}
+          deleteName={dialog.kind === 'deleteBoard' ? board.name : dialog.kind === 'deleteColumn' ? dialog.column.title : undefined}
+          deleteColumn={dialog.kind === 'deleteColumn'} blockedReason={dialog.blockedReason}
           onClose={() => setDialog(null)} onSubmit={save} />
       )}
     </div>

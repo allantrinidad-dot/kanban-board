@@ -55,7 +55,7 @@ For a smoke test:
 1. In the Kanban project’s Supabase dashboard, open **SQL Editor → New query**.
 2. Paste the entire [schema migration](supabase/migrations/20261209000100_kanban_schema.sql), from `begin;` through `commit;`, and click **Run** once. The transaction creates all five tables, their policies, and the Auth profile trigger together.
 3. Run `npm run check:supabase` again and confirm that anonymous board access is denied.
-4. In a fresh SQL Editor query, paste and run the entire [permission and persistence test](supabase/tests/kanban_permissions.sql). Expect `Kanban permissions and persistence passed`. The test uses two separate temporary Auth records with simulated authenticated claims and also checks the anonymous role. It commits one test card, reads it from a new transaction as the second account, then deletes both fixtures and their board data. Keep the whole file in a single Run so all transactions use the same database session. If execution stops after the first commit, remove only the two fixture accounts (`kanban-updated@example.invalid` and `kanban-teammate@example.invalid`) in **Authentication → Users** before retrying.
+4. After applying all migrations, run the entire [permission and persistence test](supabase/tests/kanban_permissions.sql) in an isolated test database. Expect `Kanban permissions and persistence passed`. The test uses two separate temporary Auth records with simulated authenticated claims and also checks the anonymous role. It commits one test card, reads it from a new transaction as the second account, then deletes both fixtures and their board data. Keep the whole file in a single Run so all transactions use the same database session. If execution stops after the first commit, remove only the two fixture accounts (`kanban-updated@example.invalid` and `kanban-teammate@example.invalid`) in **Authentication → Users** before retrying.
 
 If you later switch from SQL Editor to the Supabase CLI, reconcile the applied migration version in the CLI migration history before running `db push`. The SQL Editor applies the SQL without recording a CLI migration entry.
 
@@ -66,6 +66,12 @@ For a fresh Supabase project, run the [default-column migration](supabase/migrat
 Sign in to open your board dashboard at `/account`. Create a board, open it, then use the board or column controls to make changes. Only the owner sees editing controls. Authorized teammates can open shared boards and view their columns. When deleting a board, verify the name in the confirmation dialog before confirming.
 
 For a smoke test, create a board and check the order of **To Do**, **In Progress**, and **Done**. Rename the board, add and rename a column, and refresh to verify persistence. With a second disposable account, verify the private board is absent from the dashboard and unavailable by its direct URL. Test that canceling deletion keeps the board, then confirm deletion and refresh to verify it stays gone. The [local SQL test](supabase/tests/board_defaults.sql) deliberately fails a default-column insert and checks that the whole board transaction rolls back.
+
+### Delete a column
+
+Apply the [column deletion migration](supabase/migrations/20261209000600_delete_board_column.sql) before deploying this feature. On a board you own, select the trash icon beside the rename icon. Move or remove any tasks in the column before confirming deletion. A board must keep at least one column. The remaining columns keep their saved positions.
+
+The [column deletion SQL regression](supabase/tests/column_deletion.sql) verifies the owner-only operation, nonempty and last-column guards, and ordinary board deletion. For a browser check, use a disposable board. Cancel once, confirm an empty column deletion, and reload to verify that the column stays gone. Use a teammate account to verify that the trash control is unavailable.
 
 ## Manage task cards
 

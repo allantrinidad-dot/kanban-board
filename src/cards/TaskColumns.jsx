@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Pencil, Plus, UserRound } from 'lucide-react'
+import { CalendarDays, Pencil, Plus, Trash2, UserRound } from 'lucide-react'
 import Skeleton from '../ui/Skeleton.jsx'
 import {
   CardDragArea, CardDragInstructions, CardDropColumn, DraggableTask,
@@ -39,7 +39,7 @@ function TaskTile({ card, member, open }) {
   )
 }
 
-export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
+export default function TaskColumns({ board, owner, canEdit, onRenameColumn, onDeleteColumn }) {
   const [cards, setCards] = useState([])
   const [roster, setRoster] = useState([])
   const [loading, setLoading] = useState(true)
@@ -185,8 +185,15 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
                     <h3>{column.title}</h3>
                     {!loading && !error && <span className="task-column-count" aria-label={columnCards.length + ' tasks'}>{columnCards.length}</span>}
                   </div>
-                  {owner && <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
-                    onClick={() => onRenameColumn(column)}><Pencil size={15} aria-hidden="true" /><span className="visually-hidden">Rename</span></button>}
+                  {owner && (
+                    <div className="task-column-actions">
+                      <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
+                        onClick={() => onRenameColumn(column)}><Pencil size={15} aria-hidden="true" /></button>
+                      <button type="button" className="column-rename column-delete" aria-label={'Delete ' + column.title + ' column'}
+                        disabled={loading || error || savingOrder || Boolean(dragging.active)}
+                        onClick={() => onDeleteColumn(column, Boolean(byColumn.get(column.id)?.length))}><Trash2 size={15} aria-hidden="true" /></button>
+                    </div>
+                  )}
                 </header>
                 {loading && <Skeleton count={2} compact />}
                 {!loading && !error && (

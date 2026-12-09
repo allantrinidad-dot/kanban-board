@@ -16,7 +16,7 @@
   min-height: 2rem;
 }
 
-.task-column-header .column-rename { grid-column: auto; }
+.task-column-actions { display: flex; gap: .15rem; }
 .task-list { display: grid; gap: .55rem; }
 .task-empty {
   margin: 0;
@@ -172,6 +172,8 @@
   border-radius: .5rem;
 }
 .task-column-header .column-rename:hover { background: var(--accent-soft); }
+.task-column-header .column-delete { color: var(--danger-ink); }
+.task-column-header .column-delete:hover { background: var(--danger-surface); }
 .task-assignee, .task-deadline { display: inline-flex; align-items: center; gap: .3rem; }
 .task-card-meta svg { flex: 0 0 auto; }
 .add-task { display: flex; align-items: center; gap: .36rem; min-height: 2.75rem; }
