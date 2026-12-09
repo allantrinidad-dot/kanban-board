@@ -1,3 +1,4 @@
+import { appRoute, sitePath } from './siteRoutes.js'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
@@ -19,7 +20,7 @@ function signedInDestination() {
 
 function Redirect({ to }) {
   useEffect(() => {
-    window.location.replace(to)
+    window.location.replace(sitePath(to))
   }, [to])
 
   return <p role="status">Redirecting…</p>
@@ -140,7 +141,7 @@ function EmailCallback({ path, session }) {
   async function finishRecovery() {
     try {
       await endSession('global')
-      window.location.replace(loginPath + '?password=updated')
+      window.location.replace(sitePath(loginPath + '?password=updated'))
     } catch {
       setError('Your password changed. Sign out before signing in with your new password.')
     }
@@ -149,7 +150,7 @@ function EmailCallback({ path, session }) {
   async function cancelRecovery() {
     try {
       await endSession()
-      window.location.replace(loginPath)
+      window.location.replace(sitePath(loginPath))
     } catch {
       setError('Sign-out failed. Please try again.')
     }
@@ -171,16 +172,16 @@ function EmailCallback({ path, session }) {
     <div className="auth-card">
       <h1>This link is unavailable</h1>
       <p className="intro">It may have expired or been opened in a different browser. Request a new link and open it in the browser you used to start.</p>
-      <a className="primary-button" href={path === recoveryPath ? '/forgot-password' : '/signup'}>
+      <a className="primary-button" href={sitePath(path === recoveryPath ? '/forgot-password' : '/signup')}>
         {path === recoveryPath ? 'Request a reset link' : 'Back to sign up'}
       </a>
-      <div className="auth-footer"><a href={loginPath}>Back to sign in</a></div>
+      <div className="auth-footer"><a href={sitePath(loginPath)}>Back to sign in</a></div>
     </div>
   )
 }
 
 export default function App() {
-  const path = window.location.pathname
+  const path = appRoute()
   const { ready, session } = useSession()
   const protectedRoute = path === accountPath || path.startsWith('/boards/')
   let content

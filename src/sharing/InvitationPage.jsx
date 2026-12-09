@@ -1,3 +1,4 @@
+import { siteBoardPath, sitePath } from '../siteRoutes.js'
 import { useRef, useState } from 'react'
 import { accountPath, loginPath } from '../auth/auth.js'
 import { acceptInvitation } from './sharingData.js'
@@ -18,7 +19,7 @@ export default function InvitationPage({ session, onLogout }) {
     try {
       if (action === 'switch') {
         await onLogout()
-        window.location.replace(loginPath)
+        window.location.replace(sitePath(loginPath))
         return
       }
       const id = await acceptInvitation(token)
@@ -44,7 +45,7 @@ export default function InvitationPage({ session, onLogout }) {
       <h1>{board ? 'You’re on the board' : 'Board invitation'}</h1>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       {board ? (
-        <a className="primary-button" href={'/boards/' + board}>Open shared board</a>
+        <a className="primary-button" href={siteBoardPath(board)}>Open shared board</a>
       ) : token && session ? (
         <>
           <p className="intro">You’re signed in as <strong>{session.user.email || 'this account'}</strong>. Accept using the email that received the invitation.</p>
@@ -56,14 +57,14 @@ export default function InvitationPage({ session, onLogout }) {
       ) : token ? (
         <>
           <p className="intro">Sign in with the invited email address to join the board.</p>
-          <a className="primary-button" href={loginPath}>Sign in to accept</a>
-          <div className="auth-footer"><a href="/signup">Create an account</a></div>
+          <a className="primary-button" href={sitePath(loginPath)}>Sign in to accept</a>
+          <div className="auth-footer"><a href={sitePath('/signup')}>Create an account</a></div>
         </>
       ) : (
         !error && <p className="intro">Open the complete invitation link from the board owner.</p>
       )}
       {!board && <div className="auth-footer">
-        <a href={session ? accountPath : loginPath} onClick={clearInvitation}>{session ? 'Back to your boards' : 'Back to sign in'}</a>
+        <a href={sitePath(session ? accountPath : loginPath)} onClick={clearInvitation}>{session ? 'Back to your boards' : 'Back to sign in'}</a>
       </div>}
     </div>
   )

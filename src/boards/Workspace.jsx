@@ -1,3 +1,4 @@
+import { siteBoardPath, sitePath } from '../siteRoutes.js'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronRight, LayoutGrid, LogOut, PanelsTopLeft, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
 import { accountPath } from '../auth/auth.js'
@@ -22,7 +23,7 @@ function BoardTile({ board, userId, index }) {
   const color = tileColors[index % tileColors.length]
 
   return (
-    <a href={boardPath + board.id} className="board-tile">
+    <a href={siteBoardPath(board.id)} className="board-tile">
       <div className={'tile-art ' + color} aria-hidden="true">
         <WorkspaceMark />
         <div className="tile-art-columns"><span /><span /><span /></div>
@@ -40,12 +41,12 @@ function WorkspaceBar({ profile, onLogout, loggingOut, detail }) {
 
   return (
     <aside className="workspace-bar">
-      <a className="workspace-brand" href={accountPath}>
+      <a className="workspace-brand" href={sitePath(accountPath)}>
         <WorkspaceMark />
         <span>Kanban Board<small>for Teams</small></span>
       </a>
       <nav aria-label="Workspace">
-        <a className="workspace-nav" href={accountPath} aria-current={detail ? undefined : 'page'}>
+        <a className="workspace-nav" href={sitePath(accountPath)} aria-current={detail ? undefined : 'page'}>
           <LayoutGrid size={17} aria-hidden="true" /> Boards
         </a>
       </nav>
@@ -67,7 +68,7 @@ function BoardOverview({ board, owner, openDialog }) {
     <>
       <header className="workspace-heading detail-heading">
         <div>
-          <a href={accountPath} className="workspace-back"><ArrowLeft size={16} aria-hidden="true" /> All boards</a>
+          <a href={sitePath(accountPath)} className="workspace-back"><ArrowLeft size={16} aria-hidden="true" /> All boards</a>
           <h1>{board.name}</h1>
           <p className="board-access">{owner ? 'Owner access' : canEdit ? 'Editor access' : 'View only'}</p>
         </div>
@@ -116,7 +117,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
 
   useEffect(() => {
     if (!detail && new URLSearchParams(window.location.search).get('board') === 'deleted') {
-      window.history.replaceState(null, '', accountPath)
+      window.history.replaceState(null, '', sitePath(accountPath))
     }
   }, [detail])
 
@@ -164,7 +165,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
       }
       case 'deleteBoard':
         await deleteBoard(board.id)
-        window.location.replace(accountPath + '?board=deleted')
+        window.location.replace(sitePath(accountPath + '?board=deleted'))
         return
       case 'createColumn': {
         const position = Math.max(-1, ...board.columns.map(column => column.position)) + 1
@@ -190,7 +191,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <div className="workspace-topbar">
           <nav className="workspace-crumb" aria-label="Breadcrumb">
-            {detail ? <><a href={accountPath}>Boards</a><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{board?.name || 'Board'}</span></>
+            {detail ? <><a href={sitePath(accountPath)}>Boards</a><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{board?.name || 'Board'}</span></>
               : <span aria-current="page">Boards</span>}
           </nav>
           <ThemeToggle />
@@ -225,7 +226,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
           <section className="workspace-empty">
             <h1>Board unavailable</h1>
             <p>This board is private or may have been deleted.</p>
-            <a href={accountPath}>Back to your boards</a>
+            <a href={sitePath(accountPath)}>Back to your boards</a>
           </section>
         ))}
         {!loading && !loadError && !detail && (

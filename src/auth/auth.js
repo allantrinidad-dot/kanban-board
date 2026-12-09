@@ -1,3 +1,4 @@
+import { appRoute } from '../siteRoutes.js'
 import { supabase } from '../lib/supabase.js'
 
 export const loginPath = '/login'
@@ -65,7 +66,7 @@ export function exchangeEmailLink() {
       if (error || !data.session) return { invalid: true }
 
       const recovering = data.redirectType === 'recovery'
-      if (recovering !== (url.pathname === recoveryPath)) {
+      if (recovering !== (appRoute(url) === recoveryPath)) {
         await supabase.auth.signOut({ scope: 'local' })
         return { invalid: true }
       }
