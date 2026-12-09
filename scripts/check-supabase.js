@@ -35,9 +35,11 @@ try {
   const { status, error } = await supabase.from('boards').select('id').limit(0)
   if (status === 404 && error?.code === 'PGRST205') {
     console.log('Supabase Data API reached PostgREST. The boards table is not in its schema cache (HTTP 404, PGRST205).')
+  } else if ((status === 401 || status === 403) && error?.code === '42501') {
+    console.log(`Supabase Data API denied anonymous board access (HTTP ${status}, 42501).`)
   } else {
-    console.log(`Supabase Data API HTTP ${status}`)
-    if (error) process.exitCode = 1
+    console.error(`Unexpected anonymous board response (HTTP ${status}).`)
+    process.exitCode = 1
   }
 } catch {
   console.error('Supabase request failed. Check the project URL and network connection.')

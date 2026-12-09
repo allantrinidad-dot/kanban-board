@@ -8,10 +8,14 @@ Set up Project 1, Kanban Board for Teams, in `~/Desktop/kanban-board`. Initializ
 
 Configure the existing Free project's URL and publishable key in the ignored `.env.local` file. Verify Auth and PostgREST with `npm run check:supabase`, and verify PostgreSQL with a read-only query. Run lint and the production build. Review and commit the connection changes after verification. Keep database credentials out of Git and check output. Stop at the connection milestone.
 
+## Database schema and security
+
+Apply the five-table migration to the existing Supabase Free project. Verify Auth profile creation, board isolation, owner-controlled roles, ordering, and assignment constraints with two independent test identities. Check persistence through a fresh session. Run lint and the production build, review the changes, and commit after hosted verification. Stop at Step 3.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.
 
 ## First proposed feature
 
-Implement email authentication and creation of the signed-in user's profile using Supabase Auth. Verify sign-up, confirmation, sign-in, sign-out, and profile isolation. Review the change and commit it.
+Implement the email authentication interface using Supabase Auth and the existing database profile trigger. Verify sign-up, confirmation, sign-in, sign-out, and profile isolation. Review the change and commit it.
