@@ -1,22 +1,10 @@
-:root {
-  color-scheme: light;
-  font-family: "Inter", system-ui, sans-serif;
-  color: #1f2030;
-  background: #f8f7fc;
-  font-synthesis: none;
-  --accent: #593bd0;
-  --accent-hover: #4930b3;
-  --muted: #5e5d73;
-  --border: #dcd9e8;
-}
-
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input { font: inherit; }
-a { color: var(--accent-hover); text-underline-offset: .18em; }
+a { color: var(--link); text-underline-offset: .18em; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; }
-:focus-visible { outline: 3px solid #7d62e7; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .auth-layout {
   display: grid;
@@ -74,7 +62,7 @@ button:disabled { cursor: wait; }
 .board-art-columns div:nth-child(3) { background: #e5f1ee; }
 .board-art-columns div:nth-child(3) i { background: #6ca18f; }
 
-.auth-content { display: grid; align-content: center; justify-items: center; min-width: 0; padding: clamp(1.5rem, 4vw, 4.75rem); }
+.auth-content { position: relative; display: grid; align-content: center; justify-items: center; min-width: 0; padding: clamp(1.5rem, 4vw, 4.75rem); }
 .auth-card, .callback-panel { width: 100%; max-width: 26rem; }
 h1 { margin: 0; font-size: clamp(1.95rem, 3.4vw, 2.75rem); line-height: 1.06; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .intro { margin: .75rem 0 1.65rem; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
@@ -88,16 +76,16 @@ fieldset { display: grid; min-width: 0; gap: 1.15rem; margin: 0; padding: 0; bor
   padding: .7rem .86rem;
   border: 1px solid var(--border);
   border-radius: .62rem;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
 }
-.field input::placeholder { color: #737185; }
-.field input[aria-invalid] { border-color: #a92a50; }
+.field input::placeholder { color: var(--muted); }
+.field input[aria-invalid] { border-color: var(--danger-ink); }
 .password-field { position: relative; }
 .password-field input { padding-right: 4.6rem; }
-.password-toggle { position: absolute; inset: .26rem .3rem .26rem auto; padding: 0 .64rem; border: 0; border-radius: .42rem; color: var(--accent-hover); background: #f2edff; font-size: .82rem; font-weight: 700; }
+.password-toggle { position: absolute; inset: .26rem .3rem .26rem auto; padding: 0 .64rem; border: 0; border-radius: .42rem; color: var(--link); background: var(--accent-soft); font-size: .82rem; font-weight: 700; }
 .field-error, .field-hint { margin: 0; font-size: .82rem; }
-.field-error { color: #982347; }
+.field-error { color: var(--danger-ink); }
 .field-hint { color: var(--muted); }
 .forgot-link { justify-self: end; font-size: .9rem; font-weight: 650; }
 .primary-button {
@@ -108,7 +96,7 @@ fieldset { display: grid; min-width: 0; gap: 1.15rem; margin: 0; padding: 0; bor
   border: 0;
   border-radius: .62rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-weight: 720;
   text-align: center;
   text-decoration: none;
@@ -117,9 +105,9 @@ fieldset { display: grid; min-width: 0; gap: 1.15rem; margin: 0; padding: 0; bor
 .primary-button:disabled { opacity: .75; }
 .auth-footer { margin-top: 1.55rem; color: var(--muted); text-align: center; font-size: .92rem; }
 .auth-footer a { font-weight: 680; }
-.notice { margin: 0 0 1.15rem; padding: .8rem .95rem; border-radius: .55rem; background: #e4f4eb; color: #1f5841; line-height: 1.48; font-size: .88rem; }
-.notice-error { background: #f9e7ed; color: #87213e; }
-.text-button { padding: .25rem; border: 0; background: none; color: var(--accent-hover); text-decoration: underline; font-size: .9rem; font-weight: 670; }
+.notice { margin: 0 0 1.15rem; padding: .8rem .95rem; border-radius: .55rem; background: var(--success-surface); color: var(--success-ink); line-height: 1.48; font-size: .88rem; }
+.notice-error { background: var(--danger-surface); color: var(--danger-ink); }
+.text-button { padding: .25rem; border: 0; background: none; color: var(--link); text-decoration: underline; font-size: .9rem; font-weight: 670; }
 .retry-button { margin-bottom: 1rem; }
 
 @media (max-width: 52rem) {
@@ -139,3 +127,6 @@ fieldset { display: grid; min-width: 0; gap: 1.15rem; margin: 0; padding: 0; bor
   .brand-content { display: none; }
   .auth-content { padding: 2.4rem .85rem 2rem; }
 }
+
+.auth-content > .theme-toggle { position: absolute; inset: .7rem .7rem auto auto; }
+@media (max-width: 38rem) { .auth-content { padding-top: 4.2rem; } .auth-content > .theme-toggle { inset: .5rem .05rem auto auto; } }

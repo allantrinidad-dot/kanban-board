@@ -1,3 +1,5 @@
+import ThemeToggle from '../ui/ThemeToggle.jsx'
+
 export default function AuthLayout({ children }) {
   return (
     <main className="auth-layout">
@@ -20,7 +22,7 @@ export default function AuthLayout({ children }) {
         </div>
       </section>
 
-      <section className="auth-content">{children}</section>
+      <section className="auth-content"><ThemeToggle />{children}</section>
     </main>
   )
 }

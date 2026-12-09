@@ -24,15 +24,15 @@
   padding: .45rem .55rem;
   border: 1px solid var(--border);
   border-radius: .54rem;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
 }
 .share-invite-fields select, .share-invite-fields > button { min-height: 3.15rem; }
 .share-link, .share-confirm {
-  background: #f4eefc;
+  background: var(--accent-soft);
   padding: .83rem;
-  border: 1px solid #e9ddf7;
+  border: 1px solid var(--accent-line);
   border-radius: .7rem;
   margin-top: .8rem;
 }
@@ -44,8 +44,8 @@
 .share-list li > div { min-width: 0; }
 .share-person { display: block; overflow-wrap: anywhere; font-weight: 660; }
 .share-list small { color: var(--quiet); }
-.share-role { background: #eee7fa; border-radius: 1rem; padding: .24rem .6rem; font-size: .82rem; }
-.share-remove { color: #a1254a; }
+.share-role { background: var(--accent-soft); border-radius: 1rem; padding: .24rem .6rem; font-size: .82rem; }
+.share-remove { color: var(--danger-ink); }
 .invitation-card h1 { margin-bottom: .8rem; }
 
 @media (max-width: 34rem) {

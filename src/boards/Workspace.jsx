@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { accountPath } from '../auth/auth.js'
 import ShareBoard from '../sharing/ShareBoard.jsx'
+import ThemeToggle from '../ui/ThemeToggle.jsx'
 import TaskColumns from '../cards/TaskColumns.jsx'
 import BoardDialog from './BoardDialog.jsx'
 import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
@@ -183,6 +184,7 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
     <div className="workspace">
       <WorkspaceBar profile={profile} onLogout={onLogout} loggingOut={loggingOut} detail={detail} />
       <main className="workspace-main">
+        <div className="workspace-topbar"><ThemeToggle /></div>
         {!detail && (
           <header className="workspace-heading dashboard-heading">
             <div><h1>Your boards</h1><p>Open a board or create one for your next project.</p></div>
