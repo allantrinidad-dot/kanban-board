@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { accountPath } from '../auth/auth.js'
+import ShareBoard from '../sharing/ShareBoard.jsx'
 import TaskColumns from '../cards/TaskColumns.jsx'
 import BoardDialog from './BoardDialog.jsx'
 import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
@@ -56,6 +57,7 @@ function WorkspaceBar({ profile, onLogout, loggingOut, detail }) {
 }
 
 function BoardOverview({ board, owner, openDialog }) {
+  const [sharing, setSharing] = useState(false)
   const canEdit = owner || board.board_members[0]?.role === 'editor'
   return (
     <>
@@ -67,6 +69,7 @@ function BoardOverview({ board, owner, openDialog }) {
         </div>
         {owner && (
           <div className="workspace-actions">
+            <button type="button" className="workspace-button accent" onClick={() => setSharing(true)}>Share board</button>
             <button type="button" className="workspace-button secondary" onClick={() => openDialog('renameBoard')}>Rename board</button>
             <button type="button" className="workspace-button danger-outline" onClick={() => openDialog('deleteBoard')}>Delete board</button>
           </div>
@@ -82,6 +85,7 @@ function BoardOverview({ board, owner, openDialog }) {
             onRenameColumn={column => openDialog('renameColumn', column)} />
         ) : <p className="workspace-empty">This board has no columns yet.</p>}
       </section>
+      {sharing && owner && <ShareBoard board={board} onClose={() => setSharing(false)} />}
     </>
   )
 }

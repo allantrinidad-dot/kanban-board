@@ -28,6 +28,10 @@ Add responsive task cards and a details dialog with title, description, board-me
 
 Add mouse, touch, and keyboard card dragging for owners and editors. Preserve task details and dropdown movement. Save atomic, unique positions, reject stale order updates, and restore the previous UI when saving fails. Verify cancellation, refresh persistence, another signed-in browser, and viewer and nonmember permissions. Keep email delivery on the final testing checklist and stop before invitations.
 
+## Teammate invitations and membership
+
+Implement owner-only board sharing with expiring, single-use, hashed invitation links for Editors and Viewers. Require a matching confirmed Supabase email, preserve private boards, and provide a copyable link for manual delivery. Verify invite acceptance, expiry, revocation, reuse, role changes, and removal. Use two hosted accounts for cross-session testing and stop before Project 2.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.

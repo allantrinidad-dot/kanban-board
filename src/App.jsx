@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
+import InvitationPage from './sharing/InvitationPage.jsx'
+import { captureInvitationLink, invitationPath, pendingInvitation } from './sharing/invitationLink.js'
 import {
   accountPath, clearRecovery, confirmPath, exchangeEmailLink,
   hasRecoverySession, loginPath, recoveryPath,
@@ -8,6 +10,11 @@ import {
 import { supabase } from './lib/supabase.js'
 
 const Workspace = lazy(() => import('./boards/Workspace.jsx'))
+captureInvitationLink()
+
+function signedInDestination() {
+  return pendingInvitation() ? invitationPath : accountPath
+}
 
 function Redirect({ to }) {
   useEffect(() => {
@@ -148,7 +155,7 @@ function EmailCallback({ path, session }) {
   }
 
   if (status.pending) return <p role="status">Checking your link…</p>
-  if (path === confirmPath && status.result?.session) return <Redirect to={accountPath} />
+  if (path === confirmPath && status.result?.session) return <Redirect to={signedInDestination()} />
 
   if (path === recoveryPath && session && !status.result?.invalid && hasRecoverySession(session.user.id)) {
     return (
@@ -185,10 +192,12 @@ export default function App() {
     content = <EmailCallback path={path} session={session} />
   } else if (session && hasRecoverySession(session.user.id)) {
     content = <Redirect to={recoveryPath} />
+  } else if (path === invitationPath) {
+    content = <InvitationPage session={session} onLogout={endSession} />
   } else if (session && protectedRoute) {
     return <Account key={session.user.id} userId={session.user.id} path={path} />
   } else if (session) {
-    content = <Redirect to={accountPath} />
+    content = <Redirect to={signedInDestination()} />
   } else if (protectedRoute) {
     content = <Redirect to={loginPath} />
   } else {

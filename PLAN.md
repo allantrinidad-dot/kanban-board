@@ -24,7 +24,7 @@ All five tables have RLS and explicit grants. Membership policies use a private 
 
 Positions are nonnegative integers. List columns by board and cards by column using `ORDER BY position, id` to resolve ties deterministically. Indexes cover these queries and the membership and assignment lookups. Deleting a board cascades to its members, columns, and cards. Deleting an owner’s Auth account cascades to its boards.
 
-The membership design gives future invitations a narrow grant target. A future acceptance flow can use a single-use, expiring token stored as a hash in a private schema. Validate the signed-in recipient and the inviter’s current ownership, then consume the invite and insert an editor or viewer membership in one transaction. The eventual invite flow can resolve recipients privately without a public email directory.
+Board invitations grant access by inserting a membership row. Step 8 documents how acceptance verifies the recipient and keeps the email directory private.
 
 Run the [permission checks](supabase/tests/kanban_permissions.sql) under the two fixture identities and the anonymous role. The test commits a fixture card, reads it in a new transaction under the second identity, and removes the fixtures. See [README.md](README.md) for the hosted verification steps.
 
@@ -58,8 +58,12 @@ The ordering migration normalizes older positions and adds a unique constraint p
 
 Verify dragging, cancellation, rollback, and concurrent moves. Refresh and sign in through another browser instance to verify persisted ordering. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
 
-## Proposed task order
+## Step 8 · Teammate invitations and membership
 
-1. Teammate invitation and acceptance workflow.
+The Share Board dialog lets owners create seven-day invitation links for Editors or Viewers. Recipients must sign in with the exact confirmed email before accepting. The database stores only the token digest, prevents duplicate pending invites, and grants membership and consumes a token in one transaction. Existing member roles take precedence if access was granted separately.
+
+Owners can view the roster, confirm role changes, revoke pending invitations, and remove teammates. Invite data is private to an owner-authorized API, and the five application tables retain their existing RLS policies. The app provides link copying and an email draft for manual delivery.
+
+Use two hosted Auth accounts to verify private isolation, acceptance, Editor and Viewer behavior, and removal. Cover expired and unconfirmed invitations with the local database fixture, and keep live confirmation and recovery delivery on the [final testing checklist](README.md#final-testing-checklist).
 
 Review, verify, and commit each task before starting another.

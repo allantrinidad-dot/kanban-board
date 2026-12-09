@@ -1,0 +1,55 @@
+.workspace-dialog.share-dialog { width: min(calc(100% - 2rem), 42rem); }
+.share-heading, .share-section-header, .share-inline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.share-heading { padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.share-heading h2, .share-heading p { margin: 0; overflow-wrap: anywhere; }
+.share-heading p { color: var(--quiet); margin-top: .35rem; }
+.share-dialog section { margin-top: 1.15rem; }
+.share-dialog h3 { margin: 0; font-size: 1.03rem; }
+.share-help { margin: .4rem 0 .65rem; color: var(--quiet); font-size: .85rem; }
+.share-invite-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, .4fr) auto;
+  align-items: end;
+  gap: .65rem;
+}
+.share-dialog select {
+  min-height: 2.45rem;
+  max-width: 100%;
+  padding: .45rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: .54rem;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+}
+.share-invite-fields select, .share-invite-fields > button { min-height: 3.15rem; }
+.share-link, .share-confirm {
+  background: #f4eefc;
+  padding: .83rem;
+  border: 1px solid #e9ddf7;
+  border-radius: .7rem;
+  margin-top: .8rem;
+}
+.share-link .share-inline-actions, .share-confirm .share-inline-actions { margin-top: .55rem; justify-content: flex-start; }
+.share-link a { text-decoration: none; }
+.share-list { list-style: none; margin: .55rem 0 0; padding: 0; border: 1px solid var(--line); border-radius: .65rem; }
+.share-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .48rem .75rem; padding: .63rem .78rem; }
+.share-list li + li { border-top: 1px solid var(--line); }
+.share-list li > div { min-width: 0; }
+.share-person { display: block; overflow-wrap: anywhere; font-weight: 660; }
+.share-list small { color: var(--quiet); }
+.share-role { background: #eee7fa; border-radius: 1rem; padding: .24rem .6rem; font-size: .82rem; }
+.share-remove { color: #a1254a; }
+.invitation-card h1 { margin-bottom: .8rem; }
+
+@media (max-width: 34rem) {
+  .workspace-dialog.share-dialog { padding: 1.05rem; }
+  .share-invite-fields { grid-template-columns: minmax(0, 1fr) auto; }
+  .share-invite-fields > :first-child { grid-column: 1 / -1; }
+}

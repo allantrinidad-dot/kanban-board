@@ -37,7 +37,7 @@ In the Supabase dashboard, keep the Email provider and email confirmation enable
 - `http://localhost:5173/auth/confirm`
 - `http://localhost:5173/auth/recover`
 
-Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, `/account`, and `/boards/<id>`.
+Run Vite with `npm run dev -- --host localhost --port 5173 --strictPort` for these URLs. For a deployment, add its exact HTTPS callback URLs and set the dashboard Site URL to the deployed origin. The host must serve the React entry page on direct visits to `/login`, `/signup`, `/forgot-password`, `/auth/confirm`, `/auth/recover`, `/account`, `/boards/<id>`, and `/invite`.
 
 The email flows use PKCE. Open a confirmation or recovery link in the same browser profile and at the same site origin where you submitted the form. If a link is expired or opened in a different browser, request a new one. Supabase's built-in mailer sends only to project team addresses and is rate-limited. Use an eligible test mailbox to verify actual delivery, or configure SMTP separately before offering public sign-up. [Redirect URL setup](https://supabase.com/docs/guides/auth/redirect-urls) · [Built-in mailer limits](https://supabase.com/docs/guides/auth/auth-smtp)
 
@@ -80,6 +80,14 @@ Run the [card ordering migration](supabase/migrations/20261209000400_card_orderi
 Owners and editors can drag a card by its handle with a mouse or touch. Drop above or below another card to insert there, or drop in the column’s open area to append. For keyboard moves, focus the handle and press **Space** or **Enter** to pick up. Use **Up** and **Down** to reorder and **Left** or **Right** to change columns, including when columns stack on mobile. Press **Space** or **Enter** to drop, or **Escape** to cancel. The card body still opens details, and the edit form still offers the column dropdown.
 
 The board previews the new order while saving. If the save fails, it restores the previous layout. If another session changed either affected column, use **Reload order** to fetch the latest version before retrying. The [local SQL regression test](supabase/tests/card_ordering.sql) covers same-column and cross-column moves, duplicate positions, stale moves, and viewer restrictions.
+
+## Share a board
+
+Apply the [invitation migration](supabase/migrations/20261209000500_board_invitations.sql) after the card-ordering migration. In a board you own, open **Share board**, enter the teammate’s email, choose Editor or Viewer, and create a link. Copy it before closing the dialog, or open an email draft and send it with your mail app. The app generates a link and uses no automated email service. For an invitation to work on another device, create it from the app’s shared HTTPS deployment so the link uses that address.
+
+The recipient must sign in with the invited, confirmed email and accept the invitation. Invitations expire after seven days and can be used once. If the recipient signed up from the invite and confirmed in another tab, they can return to the original tab or reopen the original invitation link. Owners use **Share board** to review members, change Editor or Viewer permissions, revoke pending invitations, and remove teammates. Removing a member clears that member’s task assignments.
+
+The [invitation SQL test](supabase/tests/board_invitations.sql) covers hashing, duplicate invitations, expiration, revoked links, unconfirmed or mismatched emails, single use, and removal. In two separate browser sessions, check that an invited teammate can open the board after accepting, a viewer can only read it, and a removed teammate loses access on the next request.
 
 ## Final testing checklist
 
