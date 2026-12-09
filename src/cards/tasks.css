@@ -163,3 +163,15 @@
   from { transform: scale(.98); }
   to { transform: scale(1.015); }
 }
+
+.task-column-header .column-rename {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: .5rem;
+}
+.task-column-header .column-rename:hover { background: var(--accent-soft); }
+.task-assignee, .task-deadline { display: inline-flex; align-items: center; gap: .3rem; }
+.task-card-meta svg { flex: 0 0 auto; }
+.add-task { display: flex; align-items: center; gap: .36rem; min-height: 2.75rem; }

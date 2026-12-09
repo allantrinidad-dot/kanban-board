@@ -53,3 +53,6 @@
   .share-invite-fields { grid-template-columns: minmax(0, 1fr) auto; }
   .share-invite-fields > :first-child { grid-column: 1 / -1; }
 }
+.share-dialog .skeleton-group { margin-top: 1rem; }
+#share-invite-title { display: flex; align-items: center; gap: .45rem; }
+#share-invite-title svg { color: var(--link); }

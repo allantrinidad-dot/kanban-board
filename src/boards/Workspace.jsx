@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowUpRight, ChevronRight, LayoutGrid, LogOut, PanelsTopLeft, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
 import { accountPath } from '../auth/auth.js'
 import ShareBoard from '../sharing/ShareBoard.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
+import BoardIllustration from '../ui/BoardIllustration.jsx'
+import Skeleton from '../ui/Skeleton.jsx'
 import TaskColumns from '../cards/TaskColumns.jsx'
 import BoardDialog from './BoardDialog.jsx'
 import { createBoard, createColumn, deleteBoard, loadBoard, loadBoards, renameBoard, renameColumn } from './boardData.js'
@@ -12,7 +15,7 @@ const boardIdFormat = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 const tileColors = ['lilac', 'mint', 'peach', 'sky']
 
 function WorkspaceMark({ className = '' }) {
-  return <span className={'workspace-mark ' + className} aria-hidden="true"><i /><i /><i /></span>
+  return <span className={'product-mark workspace-mark ' + className}><PanelsTopLeft size={21} aria-hidden="true" /></span>
 }
 
 function BoardTile({ board, userId, index }) {
@@ -26,7 +29,7 @@ function BoardTile({ board, userId, index }) {
       </div>
       <div className="tile-info">
         <div><h2>{board.name}</h2><p>{board.owner_id === userId ? 'Owned by you' : 'Shared board'}</p></div>
-        <span className="tile-arrow" aria-hidden="true">↗</span>
+        <ArrowUpRight className="tile-arrow" size={19} aria-hidden="true" />
       </div>
     </a>
   )
@@ -43,14 +46,14 @@ function WorkspaceBar({ profile, onLogout, loggingOut, detail }) {
       </a>
       <nav aria-label="Workspace">
         <a className="workspace-nav" href={accountPath} aria-current={detail ? undefined : 'page'}>
-          <span aria-hidden="true">▦</span> Boards
+          <LayoutGrid size={17} aria-hidden="true" /> Boards
         </a>
       </nav>
       <div className="workspace-user">
         <span className="workspace-avatar" aria-hidden="true">{initial}</span>
         <span className="workspace-user-name" title={profile.name || profile.email}>{profile.name || profile.email}</span>
         <button type="button" className="workspace-logout" onClick={onLogout} disabled={loggingOut}>
-          {loggingOut ? 'Signing out…' : 'Sign out'}
+          <LogOut size={15} aria-hidden="true" /> {loggingOut ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
     </aside>
@@ -64,22 +67,22 @@ function BoardOverview({ board, owner, openDialog }) {
     <>
       <header className="workspace-heading detail-heading">
         <div>
-          <a href={accountPath} className="workspace-back">← All boards</a>
+          <a href={accountPath} className="workspace-back"><ArrowLeft size={16} aria-hidden="true" /> All boards</a>
           <h1>{board.name}</h1>
-          <p>{canEdit ? 'Organize tasks across this board’s columns.' : 'You have access to view this shared board.'}</p>
+          <p className="board-access">{owner ? 'Owner access' : canEdit ? 'Editor access' : 'View only'}</p>
         </div>
         {owner && (
           <div className="workspace-actions">
-            <button type="button" className="workspace-button accent" onClick={() => setSharing(true)}>Share board</button>
-            <button type="button" className="workspace-button secondary" onClick={() => openDialog('renameBoard')}>Rename board</button>
-            <button type="button" className="workspace-button danger-outline" onClick={() => openDialog('deleteBoard')}>Delete board</button>
+            <button type="button" className="workspace-button accent" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden="true" /> Share board</button>
+            <button type="button" className="workspace-button secondary" onClick={() => openDialog('renameBoard')}><Pencil size={16} aria-hidden="true" /> Rename board</button>
+            <button type="button" className="workspace-button danger-outline" onClick={() => openDialog('deleteBoard')}><Trash2 size={16} aria-hidden="true" /> Delete board</button>
           </div>
         )}
       </header>
       <section className="board-columns" aria-labelledby="columns-heading">
         <div className="section-heading">
           <h2 id="columns-heading">Columns</h2>
-          {owner && <button className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}>＋ Add column</button>}
+          {owner && <button className="workspace-button accent" type="button" onClick={() => openDialog('createColumn')}><Plus size={17} aria-hidden="true" /> Add column</button>}
         </div>
         {board.columns.length ? (
           <TaskColumns board={board} owner={owner} canEdit={canEdit}
@@ -182,18 +185,30 @@ export default function Workspace({ path, userId, profile, onLogout, loggingOut,
 
   return (
     <div className="workspace">
+      <a className="skip-link" href="#workspace-main">Skip to content</a>
       <WorkspaceBar profile={profile} onLogout={onLogout} loggingOut={loggingOut} detail={detail} />
-      <main className="workspace-main">
-        <div className="workspace-topbar"><ThemeToggle /></div>
+      <main className="workspace-main" id="workspace-main" tabIndex={-1}>
+        <div className="workspace-topbar">
+          <nav className="workspace-crumb" aria-label="Breadcrumb">
+            {detail ? <><a href={accountPath}>Boards</a><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{board?.name || 'Board'}</span></>
+              : <span aria-current="page">Boards</span>}
+          </nav>
+          <ThemeToggle />
+        </div>
         {!detail && (
           <header className="workspace-heading dashboard-heading">
-            <div><h1>Your boards</h1><p>Open a board or create one for your next project.</p></div>
-            <button type="button" className="workspace-button accent" onClick={() => openDialog('createBoard')} disabled={loading || loadError}>＋ New board</button>
+            <div className="dashboard-heading-copy">
+              <h1>Your boards</h1><p>Open a board or create one for your next project.</p>
+              <button type="button" className="workspace-button hero-button" onClick={() => openDialog('createBoard')} disabled={loading || loadError}>
+                <Plus size={18} aria-hidden="true" /> New board
+              </button>
+            </div>
+            <BoardIllustration />
           </header>
         )}
         {logoutError && <p className="notice notice-error" role="alert">{logoutError}</p>}
         {notice && <p className="notice workspace-notice" role="status">{notice}</p>}
-        {loading && <p className="workspace-empty" role="status">Loading {detail ? 'board' : 'boards'}…</p>}
+        {loading && <Skeleton count={3} label={detail ? 'Loading board…' : 'Loading boards…'} />}
         {loadError && (
           <div className="workspace-empty">
             <p role="alert">Couldn’t load {detail ? 'this board' : 'your boards'}.</p>

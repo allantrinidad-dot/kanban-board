@@ -98,3 +98,57 @@
   from { opacity: 0; transform: translateY(.3rem); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.product-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.45rem;
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: .75rem;
+  background: #4b69e4;
+  color: #fff;
+}
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 25;
+  inset: .5rem auto auto .5rem;
+  padding: .75rem 1rem;
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--link);
+  font-weight: 750;
+}
+
+.skeleton-group { display: grid; gap: .8rem; width: 100%; }
+.auth-content .skeleton-group { max-width: 26rem; }
+.skeleton-card {
+  display: grid;
+  gap: .72rem;
+  padding: 1rem;
+  min-height: 7rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--surface);
+}
+.skeleton-card span { min-height: .8rem; border-radius: .4rem; background: var(--surface-muted); }
+.skeleton-card span:first-child { width: 38%; background: var(--accent-soft); }
+.skeleton-card span:last-child { width: 68%; }
+.skeleton-group.compact .skeleton-card { min-height: 4.5rem; gap: .42rem; padding: .72rem; }
+.skeleton-group.compact .skeleton-card span:last-child { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-card span { animation: skeleton-pulse 1.7s ease-in-out infinite alternate; }
+}
+@keyframes skeleton-pulse {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}

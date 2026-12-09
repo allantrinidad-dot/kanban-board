@@ -8,6 +8,7 @@ import {
   hasRecoverySession, loginPath, recoveryPath,
 } from './auth/auth.js'
 import { supabase } from './lib/supabase.js'
+import Skeleton from './ui/Skeleton.jsx'
 
 const Workspace = lazy(() => import('./boards/Workspace.jsx'))
 captureInvitationLink()
@@ -99,12 +100,12 @@ function Account({ userId, path }) {
 
   if (profile) {
     return (
-      <Suspense fallback={<AuthLayout><p role="status">Loading workspace…</p></AuthLayout>}>
+      <Suspense fallback={<AuthLayout><Skeleton label="Loading workspace…" /></AuthLayout>}>
         <Workspace path={path} userId={userId} profile={profile} onLogout={logout} loggingOut={busy} logoutError={logoutError} />
       </Suspense>
     )
   }
-  if (!loadError) return <AuthLayout><p role="status">Verifying your session…</p></AuthLayout>
+  if (!loadError) return <AuthLayout><Skeleton label="Verifying your session…" /></AuthLayout>
 
   return (
     <AuthLayout><div className="auth-card account-card">
@@ -187,7 +188,7 @@ export default function App() {
   if (!supabase) {
     content = <div className="auth-card"><h1>Configuration needed</h1><p className="intro">Follow the Supabase setup steps in the README to enable sign-in.</p></div>
   } else if (!ready) {
-    content = <p role="status">Loading your session…</p>
+    content = <Skeleton label="Loading your session…" />
   } else if (path === recoveryPath || path === confirmPath) {
     content = <EmailCallback path={path} session={session} />
   } else if (session && hasRecoverySession(session.user.id)) {

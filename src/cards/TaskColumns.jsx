@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, Pencil, Plus, UserRound } from 'lucide-react'
+import Skeleton from '../ui/Skeleton.jsx'
 import {
   CardDragArea, CardDragInstructions, CardDropColumn, DraggableTask,
 } from './CardDragging.jsx'
@@ -16,9 +18,9 @@ function TaskContents({ card, member }) {
     <>
       <span className="task-card-title">{card.title}</span>
       <span className="task-card-meta">
-        <span className="task-assignee">{member ? assigneeName(member) : 'Unassigned'}</span>
+        <span className="task-assignee"><UserRound size={13} aria-hidden="true" />{member ? assigneeName(member) : 'Unassigned'}</span>
         {card.due_date && <time dateTime={card.due_date} className="task-deadline">
-          {overdue ? 'Overdue · ' : ''}{formatDueDate(card.due_date)}
+          <CalendarDays size={13} aria-hidden="true" />{overdue ? 'Overdue · ' : ''}{formatDueDate(card.due_date)}
         </time>}
       </span>
     </>
@@ -144,7 +146,7 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
           <button type="button" className="workspace-button secondary" onClick={retryTasks}>Reload order</button>
         </div>
       )}
-      {loading && <p className="workspace-empty" role="status">Loading tasks…</p>}
+      {loading && <span className="visually-hidden" role="status">Loading tasks…</span>}
       {error && (
         <div className="workspace-empty">
           <p role="alert">Couldn’t load tasks and assignees.</p>
@@ -167,8 +169,9 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
                   <span className="column-marker" aria-hidden="true" />
                   <h3>{column.title}</h3>
                   {owner && <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
-                    onClick={() => onRenameColumn(column)}>Rename</button>}
+                    onClick={() => onRenameColumn(column)}><Pencil size={15} aria-hidden="true" /><span className="visually-hidden">Rename</span></button>}
                 </header>
+                {loading && <Skeleton count={2} compact />}
                 {!loading && !error && (
                   <CardDropColumn columnId={column.id} enabled={editable} highlighted={Boolean(target)} append={Boolean(target && !targetCard)}>
                     {columnCards.length ? columnCards.map(card => (
@@ -183,7 +186,7 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
                   </CardDropColumn>
                 )}
                 {editable && <button type="button" className="add-task" aria-label={'Add task to ' + column.title}
-                  disabled={savingOrder} onClick={() => open('create', column.id)}>＋ Add task</button>}
+                  disabled={savingOrder} onClick={() => open('create', column.id)}><Plus size={16} aria-hidden="true" /> Add task</button>}
               </article>
             )
           })}

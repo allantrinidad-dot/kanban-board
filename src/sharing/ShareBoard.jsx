@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Copy, Mail, UserRoundPlus } from 'lucide-react'
+import Skeleton from '../ui/Skeleton.jsx'
 import { assigneeName } from '../cards/cardData.js'
 import { boardInvitationLink } from './invitationLink.js'
 import { changeMember, createInvitation, loadSharing, revokeInvitation, roleLabel } from './sharingData.js'
@@ -161,7 +163,7 @@ export default function ShareBoard({ board, onClose }) {
         <div><h2 id="share-board-title">Share board</h2><p>{board.name}</p></div>
         <button type="button" className="workspace-button secondary" disabled={busy} onClick={close}>Close</button>
       </header>
-      {loading && <p role="status">Loading board sharing…</p>}
+      {loading && <Skeleton label="Loading board sharing…" compact />}
       {loadError && <div className="notice notice-error">
         <p role="alert">Couldn’t load members and invitations.</p>
         <button type="button" className="workspace-button secondary" onClick={reload}>Try again</button>
@@ -179,7 +181,7 @@ export default function ShareBoard({ board, onClose }) {
       {!loading && !loadError && (
         <>
           <section aria-labelledby="share-invite-title">
-            <h3 id="share-invite-title">Invite a teammate</h3>
+            <h3 id="share-invite-title"><UserRoundPlus size={17} aria-hidden="true" /> Invite a teammate</h3>
             <p className="share-help">Editors can change tasks. Viewers can read the board. Links expire after seven days.</p>
             <form noValidate onSubmit={invite} aria-busy={busy}>
               <fieldset disabled={actionsDisabled} className="share-invite-fields">
@@ -198,9 +200,9 @@ export default function ShareBoard({ board, onClose }) {
                 <input ref={linkField} id="share-link-value" value={latest.url} readOnly onFocus={event => event.currentTarget.select()} />
               </div>
               <div className="share-inline-actions">
-                <button type="button" className="workspace-button secondary" onClick={copyLink}>Copy link</button>
+                <button type="button" className="workspace-button secondary" onClick={copyLink}><Copy size={15} aria-hidden="true" /> Copy link</button>
                 <a className="workspace-button secondary" href={'mailto:' + encodeURIComponent(latest.email).replace('%40', '@') +
-                  '?subject=' + encodeURIComponent('Kanban board invitation') + '&body=' + encodeURIComponent('Use this link to join my Kanban board:\n\n' + latest.url)}>Open email draft</a>
+                  '?subject=' + encodeURIComponent('Kanban board invitation') + '&body=' + encodeURIComponent('Use this link to join my Kanban board:\n\n' + latest.url)}><Mail size={16} aria-hidden="true" /> Open email draft</a>
               </div>
               <p className="share-help">Copy the link before closing. Stored invitations only show the recipient and role.</p>
             </div>}

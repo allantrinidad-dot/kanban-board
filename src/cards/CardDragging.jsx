@@ -1,3 +1,4 @@
+import { GripVertical } from 'lucide-react'
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 
 const instructionsId = 'card-drag-instructions'
@@ -52,7 +53,7 @@ export function DraggableTask({
             aria-label={'Move task: ' + card.title} aria-describedby={instructionsId}
             aria-disabled={disabled || undefined} aria-pressed={keyboard && active}
             {...listeners} onKeyDown={onKeyboard} onBlur={keyboard && active ? onKeyboardBlur : undefined}>
-            <span aria-hidden="true">⠿</span>
+            <GripVertical size={19} aria-hidden="true" />
           </button>
           <DropSlot columnId={card.column_id} cardId={card.id} edge="before" />
           <DropSlot columnId={card.column_id} cardId={card.id} edge="after" />
