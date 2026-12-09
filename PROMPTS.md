@@ -24,6 +24,10 @@ Build the responsive board dashboard and column editor with Supabase persistence
 
 Add responsive task cards and a details dialog with title, description, board-member assignment, and due date. Support creation, editing, deletion confirmation, and moving by column dropdown with persisted positions. Preserve database access policies and verify the owner, editor, viewer, and nonmember cases on hosted Supabase. Keep live authentication email delivery on the final testing checklist and stop before drag-and-drop or invitations.
 
+## Drag-and-drop ordering
+
+Add mouse, touch, and keyboard card dragging for owners and editors. Preserve task details and dropdown movement. Save atomic, unique positions, reject stale order updates, and restore the previous UI when saving fails. Verify cancellation, refresh persistence, another signed-in browser, and viewer and nonmember permissions. Keep email delivery on the final testing checklist and stop before invitations.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.

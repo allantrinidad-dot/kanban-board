@@ -50,9 +50,16 @@ The save function runs with the caller’s existing database rights. It preserve
 
 Verify the full card lifecycle and refresh persistence on hosted Supabase using separate Auth accounts. Check editor, viewer, and nonmember behavior, assignment restrictions, and concurrent appends. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
 
+## Step 7 · Drag-and-drop ordering
+
+Owners and editors move cards with a mouse, touch, or a keyboard drag handle. The board gives a drop preview, announces keyboard positions, and keeps the card body and column dropdown available. Viewers can still open task details.
+
+The ordering migration normalizes older positions and adds a unique constraint per column. Saves and drags share a board transaction lock. A drag checks expected card IDs in both columns before making a single atomic update. The UI restores the previous order after a failed save and offers to reload the latest order after a conflict.
+
+Verify dragging, cancellation, rollback, and concurrent moves. Refresh and sign in through another browser instance to verify persisted ordering. Keep live email delivery on the [final testing checklist](README.md#final-testing-checklist).
+
 ## Proposed task order
 
 1. Teammate invitation and acceptance workflow.
-2. Drag-and-drop card movement and ordering.
 
 Review, verify, and commit each task before starting another.

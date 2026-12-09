@@ -64,3 +64,18 @@ export function isOverdue(value) {
     .map(part => String(part).padStart(2, '0')).join('-')
   return value < localDate
 }
+
+export async function moveTask(boardId, drag, source, target) {
+  const { data, error } = await supabase.rpc('move_board_card', {
+    target_board_id: boardId,
+    target_card_id: drag.id,
+    source_column_id: drag.sourceColumnId,
+    target_column_id: drag.columnId,
+    expected_source: source,
+    expected_target: target,
+    target_index: drag.index,
+  })
+  if (error) throw error
+  if (!data?.length) throw new Error('No card positions were saved')
+  return data
+}

@@ -73,6 +73,14 @@ Owners and editors can use **Add task**, then enter a title and optional descrip
 
 Viewers can open card details. Assignee choices come from the board roster, and the database rejects assignments outside it. The [local SQL test](supabase/tests/card_management.sql) covers saved fields, movement, and role and roster restrictions. For a hosted smoke test, create and edit a card, move it, refresh the board, and test both cancellation and confirmed deletion. Use the owner and a separate disposable member account to verify editor, viewer, and revoked access.
 
+## Drag and reorder cards
+
+Run the [card ordering migration](supabase/migrations/20261209000400_card_ordering.sql) after the card management migration. It preserves the displayed order of existing cards and enforces a unique position within each column.
+
+Owners and editors can drag a card by its handle with a mouse or touch. Drop above or below another card to insert there, or drop in the column’s open area to append. For keyboard moves, focus the handle and press **Space** or **Enter** to pick up. Use **Up** and **Down** to reorder and **Left** or **Right** to change columns, including when columns stack on mobile. Press **Space** or **Enter** to drop, or **Escape** to cancel. The card body still opens details, and the edit form still offers the column dropdown.
+
+The board previews the new order while saving. If the save fails, it restores the previous layout. If another session changed either affected column, use **Reload order** to fetch the latest version before retrying. The [local SQL regression test](supabase/tests/card_ordering.sql) covers same-column and cross-column moves, duplicate positions, stale moves, and viewer restrictions.
+
 ## Final testing checklist
 
 - [ ] Verify delivery of real Supabase confirmation and password recovery emails with an eligible mailbox and the configured callback URLs.

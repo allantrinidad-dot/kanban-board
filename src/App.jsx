@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
-import Workspace from './boards/Workspace.jsx'
 import {
   accountPath, clearRecovery, confirmPath, exchangeEmailLink,
   hasRecoverySession, loginPath, recoveryPath,
 } from './auth/auth.js'
 import { supabase } from './lib/supabase.js'
+
+const Workspace = lazy(() => import('./boards/Workspace.jsx'))
 
 function Redirect({ to }) {
   useEffect(() => {
@@ -90,7 +91,11 @@ function Account({ userId, path }) {
   }
 
   if (profile) {
-    return <Workspace path={path} userId={userId} profile={profile} onLogout={logout} loggingOut={busy} logoutError={logoutError} />
+    return (
+      <Suspense fallback={<AuthLayout><p role="status">Loading workspace…</p></AuthLayout>}>
+        <Workspace path={path} userId={userId} profile={profile} onLogout={logout} loggingOut={busy} logoutError={logoutError} />
+      </Suspense>
+    )
   }
   if (!loadError) return <AuthLayout><p role="status">Verifying your session…</p></AuthLayout>
 

@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  CardDragArea, CardDragInstructions, CardDropColumn, DraggableTask,
+} from './CardDragging.jsx'
+import { applyPositions, cardPositions, groupCards } from './cardOrder.js'
+import { useCardDragging, useCardOrderAnimation } from './useCardDragging.js'
 import TaskDialog from './TaskDialog.jsx'
-import { assigneeName, deleteTask, formatDueDate, isOverdue, loadBoardTasks, saveTask } from './cardData.js'
+import { assigneeName, deleteTask, formatDueDate, isOverdue, loadBoardTasks, moveTask, saveTask } from './cardData.js'
 import './tasks.css'
 
 const columnColors = ['lilac', 'mint', 'peach', 'sky']
 
-function TaskTile({ card, member, open }) {
+function TaskContents({ card, member }) {
   const overdue = isOverdue(card.due_date)
   return (
-    <button type="button" className={'task-card' + (overdue ? ' overdue' : '')} onClick={open}
-      aria-label={'View task: ' + card.title}>
+    <>
       <span className="task-card-title">{card.title}</span>
       <span className="task-card-meta">
         <span className="task-assignee">{member ? assigneeName(member) : 'Unassigned'}</span>
@@ -17,6 +21,15 @@ function TaskTile({ card, member, open }) {
           {overdue ? 'Overdue · ' : ''}{formatDueDate(card.due_date)}
         </time>}
       </span>
+    </>
+  )
+}
+
+function TaskTile({ card, member, open }) {
+  return (
+    <button type="button" className={'task-card' + (isOverdue(card.due_date) ? ' overdue' : '')} onClick={open}
+      aria-label={'View task: ' + card.title}>
+      <TaskContents card={card} member={member} />
     </button>
   )
 }
@@ -29,12 +42,19 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
   const [attempt, setAttempt] = useState(0)
   const [notice, setNotice] = useState('')
   const [dialog, setDialog] = useState(null)
+  const [orderError, setOrderError] = useState('')
+  const [savingOrder, setSavingOrder] = useState(false)
+  const pendingOrder = useRef(false)
+  const grid = useRef(null)
+  const pendingFocus = useRef(null)
   const members = new Map(roster.map(member => [member.user_id, member]))
-  const byColumn = new Map()
-  for (const card of cards) {
-    if (!byColumn.has(card.column_id)) byColumn.set(card.column_id, [])
-    byColumn.get(card.column_id).push(card)
-  }
+  const byColumn = groupCards(cards)
+  const editable = canEdit && !loading && !error
+  const dragging = useCardDragging({ columns: board.columns, groups: byColumn,
+    disabled: !editable || savingOrder || Boolean(dialog), onDrop: persistOrder })
+  const activeCard = cards.find(card => card.id === dragging.active?.id)
+
+  useCardOrderAnimation(grid, cards, pendingFocus)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,7 +76,43 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
     return () => controller.abort()
   }, [board.id, attempt])
 
+  function retryTasks() {
+    setError(false)
+    setOrderError('')
+    setLoading(true)
+    setAttempt(attempt + 1)
+  }
+
+  async function persistOrder(drag) {
+    if (!editable || pendingOrder.current) return
+    const previous = cards
+    const { source, target, positions } = cardPositions(byColumn, drag)
+
+    pendingOrder.current = true
+    setSavingOrder(true)
+    setNotice('')
+    setOrderError('')
+    if (drag.input === 'keyboard') pendingFocus.current = drag.id
+    setCards(applyPositions(previous, positions))
+
+    try {
+      const saved = await moveTask(board.id, drag, source, target)
+      setCards(current => applyPositions(current, saved))
+      setNotice('Card order saved.')
+    } catch (failure) {
+      if (drag.input === 'keyboard') pendingFocus.current = drag.id
+      setCards(previous)
+      setOrderError(failure?.code === '40001'
+        ? 'The board order changed in another session. Your move was undone. Reload the latest order before trying again.'
+        : 'Couldn’t save the move. The previous card position was restored.')
+    } finally {
+      pendingOrder.current = false
+      setSavingOrder(false)
+    }
+  }
+
   function open(mode, columnId, card) {
+    if (pendingOrder.current || dragging.active) return
     setNotice('')
     setDialog({ mode, columnId, card })
   }
@@ -79,41 +135,60 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn }) {
 
   return (
     <>
+      {editable && <CardDragInstructions announcement={dragging.announcement} />}
       {notice && <p className="notice workspace-notice" role="status">{notice}</p>}
+      {savingOrder && <p className="notice workspace-notice" role="status">Saving card order…</p>}
+      {orderError && (
+        <div className="notice notice-error task-order-error">
+          <p role="alert">{orderError}</p>
+          <button type="button" className="workspace-button secondary" onClick={retryTasks}>Reload order</button>
+        </div>
+      )}
       {loading && <p className="workspace-empty" role="status">Loading tasks…</p>}
       {error && (
         <div className="workspace-empty">
           <p role="alert">Couldn’t load tasks and assignees.</p>
-          <button type="button" className="workspace-button secondary" onClick={() => {
-            setError(false)
-            setLoading(true)
-            setAttempt(attempt + 1)
-          }}>Try again</button>
+          <button type="button" className="workspace-button secondary" onClick={retryTasks}>Try again</button>
         </div>
       )}
-      <div className="column-grid">
-        {board.columns.map((column, index) => {
-          const columnCards = byColumn.get(column.id) ?? []
-          return (
-            <article className={'column-tile task-column ' + columnColors[index % columnColors.length]} key={column.id}>
-              <header className="task-column-header">
-                <span className="column-marker" aria-hidden="true" />
-                <h3>{column.title}</h3>
-                {owner && <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
-                  onClick={() => onRenameColumn(column)}>Rename</button>}
-              </header>
-              {!loading && !error && <div className="task-list">
-                {columnCards.length ? columnCards.map(card => (
-                  <TaskTile key={card.id} card={card} member={members.get(card.assignee_id)}
-                    open={() => open('details', column.id, card)} />
-                )) : <p className="task-empty">No tasks yet</p>}
-              </div>}
-              {canEdit && !loading && !error && <button type="button" className="add-task" aria-label={'Add task to ' + column.title}
-                onClick={() => open('create', column.id)}>＋ Add task</button>}
-            </article>
-          )
-        })}
-      </div>
+      <CardDragArea editable={editable} handlers={dragging}
+        preview={dragging.active?.input === 'pointer' && activeCard ? (
+          <div className="task-card task-drag-preview"><TaskContents
+            card={activeCard} member={members.get(activeCard.assignee_id)} /></div>
+        ) : null}>
+        <div className="column-grid" ref={grid}>
+          {board.columns.map((column, index) => {
+            const columnCards = byColumn.get(column.id) ?? []
+            const target = dragging.active?.columnId === column.id ? dragging.active : null
+            const targetCard = target && columnCards.filter(card => card.id !== target.id)[target.index]
+            return (
+              <article className={'column-tile task-column ' + columnColors[index % columnColors.length]} key={column.id}>
+                <header className="task-column-header">
+                  <span className="column-marker" aria-hidden="true" />
+                  <h3>{column.title}</h3>
+                  {owner && <button type="button" className="column-rename" aria-label={'Rename ' + column.title + ' column'}
+                    onClick={() => onRenameColumn(column)}>Rename</button>}
+                </header>
+                {!loading && !error && (
+                  <CardDropColumn columnId={column.id} enabled={editable} highlighted={Boolean(target)} append={Boolean(target && !targetCard)}>
+                    {columnCards.length ? columnCards.map(card => (
+                      <DraggableTask key={card.id} card={card} editable={editable} disabled={!editable || savingOrder}
+                        active={dragging.active?.id === card.id} indicator={targetCard?.id === card.id}
+                        keyboard={dragging.active?.input === 'keyboard'}
+                        onKeyboard={event => dragging.onKeyboard(event, card)} onKeyboardBlur={dragging.cancel}>
+                        <TaskTile card={card} member={members.get(card.assignee_id)}
+                          open={() => open('details', column.id, card)} />
+                      </DraggableTask>
+                    )) : <p className="task-empty">No tasks yet</p>}
+                  </CardDropColumn>
+                )}
+                {editable && <button type="button" className="add-task" aria-label={'Add task to ' + column.title}
+                  disabled={savingOrder} onClick={() => open('create', column.id)}>＋ Add task</button>}
+              </article>
+            )
+          })}
+        </div>
+      </CardDragArea>
       {dialog && <TaskDialog key={dialog.mode} {...dialog} columns={board.columns} roster={roster} canEdit={canEdit}
         onClose={() => dialog.mode === 'edit' || dialog.mode === 'delete' ? setDialog({ ...dialog, mode: 'details' }) : setDialog(null)}
         onEdit={() => setDialog({ ...dialog, mode: 'edit' })}

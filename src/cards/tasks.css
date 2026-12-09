@@ -97,3 +97,69 @@
 @media (max-width: 32rem) {
   .task-fields, .task-detail { grid-template-columns: minmax(0, 1fr); }
 }
+
+.card-drag-instructions { margin: -.15rem 0 1rem; color: var(--quiet); font-size: .82rem; line-height: 1.5; }
+.card-drag-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.task-wrapper { position: relative; min-width: 0; }
+.task-wrapper > .task-card { width: 100%; }
+.task-wrapper:has(.card-drag-handle) > .task-card { padding-inline-end: 2.9rem; }
+.task-wrapper.is-dragging > .task-card { opacity: .48; }
+.task-wrapper.is-dragging > .card-drag-handle { color: #462287; background: #eadbfc; }
+.card-drag-handle {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  inset: .38rem .3rem auto auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  color: #735c99;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.card-drag-handle:hover, .card-drag-handle:focus-visible { background: #f0e7fc; color: #462287; }
+.card-drag-handle:active { cursor: grabbing; }
+.card-drag-handle[aria-disabled] { cursor: wait; opacity: .58; }
+
+.task-list { min-height: 2.55rem; padding: .2rem 0; border-radius: .55rem; }
+.task-list.drop-column { background: #eadefc82; }
+.card-drop-slot { position: absolute; right: 0; left: 0; height: 50%; pointer-events: none; }
+.card-drop-slot.before { top: 0; }
+.card-drop-slot.after { bottom: 0; }
+.drop-before::before, .drop-append {
+  display: block;
+  height: .2rem;
+  border-radius: 1rem;
+  background: #7651c6;
+  box-shadow: 0 0 0 .13rem #e3d4f9;
+}
+.drop-before::before { content: ''; position: absolute; inset: -.38rem .1rem auto; pointer-events: none; }
+.drop-append { margin: .12rem; }
+.task-drag-overlay { cursor: grabbing; pointer-events: none; }
+.task-drag-preview { border-color: #8662ce; box-shadow: 0 .65rem 1.55rem #3d226038; }
+.task-order-error p { margin: 0 0 .5rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-wrapper > .task-card, .task-list { transition: opacity .15s ease, background-color .15s ease, border-color .15s ease; }
+  .task-drag-preview { animation: lift-card .15s ease-out both; }
+}
+
+@keyframes lift-card {
+  from { transform: scale(.98); }
+  to { transform: scale(1.015); }
+}
