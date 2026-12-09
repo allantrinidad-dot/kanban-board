@@ -66,4 +66,10 @@ Owners can view the roster, confirm role changes, revoke pending invitations, an
 
 Use two hosted Auth accounts to verify private isolation, acceptance, Editor and Viewer behavior, and removal. Cover expired and unconfirmed invitations with the local database fixture, and keep live confirmation and recovery delivery on the [final testing checklist](README.md#final-testing-checklist).
 
+## Step 9 · Interface polish and quality assurance
+
+The auth screens, workspace, cards, and sharing controls share the same type, color, spacing, focus, and status styles. Light and dark mode persist per browser. Search and filters use the cards the current user can read. Filtered views keep task editing and dropdown movement available. Dragging uses the full column order.
+
+The [verification report](docs/step-9-verification.md) records local database tests, two-account hosted regressions, browser and accessibility checks, timing samples, and screenshots. The project owner verified live confirmation and recovery links. Keep the [final testing checklist](README.md#final-testing-checklist) current through deployment.
+
 Review, verify, and commit each task before starting another.

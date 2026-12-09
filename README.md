@@ -89,9 +89,20 @@ The recipient must sign in with the invited, confirmed email and accept the invi
 
 The [invitation SQL test](supabase/tests/board_invitations.sql) covers hashing, duplicate invitations, expiration, revoked links, unconfirmed or mismatched emails, single use, and removal. In two separate browser sessions, check that an invited teammate can open the board after accepting, a viewer can only read it, and a removed teammate loses access on the next request.
 
+## Theme and task filters
+
+Use the theme button on the sign-in screen or in the workspace header. The app starts with your device’s light or dark preference and remembers your selection in that browser. It respects reduced-motion settings.
+
+On a board, search task titles and descriptions or filter by assignee and due date. Filters combine. The column dropdown and task details remain available in filtered views. Clear the filters to drag cards and verify their position in the full column.
+
+## Step 9 verification
+
+Run `npm test`, `npm run lint`, `npm run build`, and `npm run check:supabase` from a configured checkout. Run the SQL files in [supabase/tests](supabase/tests) after all migrations in an isolated test database. See the [verification report and screenshots](docs/step-9-verification.md) for the hosted and browser results.
+
 ## Final testing checklist
 
-- [ ] Verify delivery of real Supabase confirmation and password recovery emails with an eligible mailbox and the configured callback URLs.
+- [x] Verify delivery of live Supabase confirmation and password recovery emails and open both links with an eligible mailbox and the configured local callbacks.
+- [x] Verify the locally served production build, protected routes, and core flows with the hosted test project.
 - [ ] Verify the final deployment serves protected board and authentication routes when opened directly.
 
 See the [React quickstart](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs) and [Supabase API key guide](https://supabase.com/docs/guides/getting-started/api-keys).

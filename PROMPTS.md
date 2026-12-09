@@ -32,6 +32,10 @@ Add mouse, touch, and keyboard card dragging for owners and editors. Preserve ta
 
 Implement owner-only board sharing with expiring, single-use, hashed invitation links for Editors and Viewers. Require a matching confirmed Supabase email, preserve private boards, and provide a copyable link for manual delivery. Verify invite acceptance, expiry, revocation, reuse, role changes, and removal. Use two hosted accounts for cross-session testing and stop before Project 2.
 
+## Interface polish and quality assurance
+
+Polish all Project 1 screens with a consistent system, saved light and dark preferences, and task search and filters. Review and commit each working improvement. Run the existing SQL and two-account browser regressions, audit accessibility and credentials, verify live Auth emails where possible, and save real desktop, tablet, and mobile screenshots. Record actual browser coverage and limitations. Stop before deployment and Project 2.
+
 ## Future single-feature task template
 
 Implement [one feature] in Project 1. Follow `AGENTS.md` and use `PLAN.md` for the proposed design. Keep the change scoped to this feature. Verify the behavior and any affected access policies, review the diff for scope and sensitive data, commit the working step, and summarize the result.
