@@ -5,6 +5,7 @@ import ThemeToggle from '../ui/ThemeToggle.jsx'
 export default function AuthLayout({ children }) {
   return (
     <main className="auth-layout">
+      <a className="skip-link" href="#account-content">Skip to account form</a>
       <section className="brand-panel" aria-label="Kanban Board for Teams">
         <div className="brand">
           <span className="product-mark"><PanelsTopLeft size={22} aria-hidden="true" /></span>
@@ -16,7 +17,7 @@ export default function AuthLayout({ children }) {
           <p className="brand-tagline">Organize projects<br />together.</p>
         </div>
       </section>
-      <section className="auth-content" aria-label="Account"><ThemeToggle />{children}</section>
+      <section className="auth-content" id="account-content" tabIndex={-1} aria-label="Account"><ThemeToggle />{children}</section>
     </main>
   )
 }

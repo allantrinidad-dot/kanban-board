@@ -253,3 +253,34 @@
 .task-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .task-open:focus-visible { outline: none; }
 .task-card:has(.task-open:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.column-jump { display: none; }
+@media (max-width: 48rem) {
+  .column-jump {
+    display: flex;
+    gap: .45rem;
+    overflow-x: auto;
+    padding: .25rem .25rem .55rem;
+    margin-bottom: .55rem;
+  }
+  .column-jump a {
+    display: block;
+    max-inline-size: min(17rem, 75vw);
+    line-height: calc(2.75rem - 2px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    flex: 0 0 auto;
+    padding-inline: .75rem;
+    border: 1px solid var(--border);
+    border-radius: .7rem;
+    background: var(--surface);
+    color: var(--link);
+    font-size: .88rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .column-jump a:hover { background: var(--accent-soft); }
+  .task-column-name h3 { scroll-margin-top: 1rem; }
+}

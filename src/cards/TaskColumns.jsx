@@ -165,6 +165,9 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn, onD
           <button type="button" className="workspace-button secondary" onClick={retryTasks}>Try again</button>
         </div>
       )}
+      {board.columns.length > 1 && <nav className="column-jump" aria-label="Jump to column">
+        {board.columns.map(column => <a key={column.id} href={'#column-' + column.id}>{column.title}</a>)}
+      </nav>}
       <CardDragArea editable={reorderable} handlers={dragging}
         preview={dragging.active?.input === 'pointer' && activeCard ? (
           <div className="task-card task-drag-preview">
@@ -182,7 +185,7 @@ export default function TaskColumns({ board, owner, canEdit, onRenameColumn, onD
                 <header className="task-column-header">
                   <span className="column-marker" aria-hidden="true" />
                   <div className="task-column-name">
-                    <h3>{column.title}</h3>
+                    <h3 id={'column-' + column.id} tabIndex={-1}>{column.title}</h3>
                     {!loading && !error && <span className="task-column-count" aria-label={columnCards.length + ' tasks'}>{columnCards.length}</span>}
                   </div>
                   {owner && (
