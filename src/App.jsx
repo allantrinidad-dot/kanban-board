@@ -1,27 +1,45 @@
-import { appRoute, sitePath } from './siteRoutes.js'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { appRoute, siteBoardPath, sitePath } from './siteRoutes.js'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
 import InvitationPage from './sharing/InvitationPage.jsx'
 import { captureInvitationLink, invitationPath, pendingInvitation } from './sharing/invitationLink.js'
 import {
   accountPath, clearRecovery, confirmPath, exchangeEmailLink,
-  hasRecoverySession, loginPath, recoveryPath,
+  loginPath, recoveryPath,
 } from './auth/auth.js'
 import { supabase } from './lib/supabase.js'
 import Skeleton from './ui/Skeleton.jsx'
+import { hasRecoverySession, recoveryStatus, subscribeRecovery } from './auth/recoveryState.js'
+
+const boardReturnKey = 'kanban-board-return'
+const boardRoutePrefix = '/boards/'
+const boardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 const Workspace = lazy(() => import('./boards/Workspace.jsx'))
 captureInvitationLink()
 
 function signedInDestination() {
-  return pendingInvitation() ? invitationPath : accountPath
+  if (pendingInvitation()) return sitePath(invitationPath)
+  try {
+    const boardId = sessionStorage.getItem(boardReturnKey)
+    if (boardIdPattern.test(boardId ?? '')) return siteBoardPath(boardId)
+  } catch {
+    // A signed-in visitor can still open the workspace without browser storage.
+  }
+  return sitePath(accountPath)
 }
 
-function Redirect({ to }) {
+function Redirect({ href, returnBoard = '', clearReturn = false }) {
   useEffect(() => {
-    window.location.replace(sitePath(to))
-  }, [to])
+    try {
+      if (boardIdPattern.test(returnBoard)) sessionStorage.setItem(boardReturnKey, returnBoard)
+      else if (clearReturn) sessionStorage.removeItem(boardReturnKey)
+    } catch {
+      // The destination remains usable without browser storage.
+    }
+    window.location.replace(href)
+  }, [href, returnBoard, clearReturn])
 
   return <p role="status">Redirecting…</p>
 }
@@ -157,13 +175,13 @@ function EmailCallback({ path, session }) {
   }
 
   if (status.pending) return <p role="status">Checking your link…</p>
-  if (path === confirmPath && status.result?.session) return <Redirect to={signedInDestination()} />
+  if (path === confirmPath && status.result?.session) return <Redirect href={signedInDestination()} clearReturn />
 
   if (path === recoveryPath && session && !status.result?.invalid && hasRecoverySession(session.user.id)) {
     return (
       <div className="callback-panel">
         {error && <p className="notice notice-error" role="alert">{error}</p>}
-        <AuthForm mode="reset" onRecoveryComplete={finishRecovery} onRecoveryCancel={cancelRecovery} />
+        <AuthForm mode="reset" recoveryUserId={session.user.id} onRecoveryComplete={finishRecovery} onRecoveryCancel={cancelRecovery} />
       </div>
     )
   }
@@ -172,9 +190,13 @@ function EmailCallback({ path, session }) {
     <div className="auth-card">
       <h1>This link is unavailable</h1>
       <p className="intro">It may have expired or been opened in a different browser. Request a new link and open it in the browser you used to start.</p>
-      <a className="primary-button" href={sitePath(path === recoveryPath ? '/forgot-password' : '/signup')}>
-        {path === recoveryPath ? 'Request a reset link' : 'Back to sign up'}
-      </a>
+      {path === recoveryPath && recoveryStatus(session?.user.id) === 'required' ? (
+        <button type="button" className="primary-button" onClick={cancelRecovery}>Sign out and request a new link</button>
+      ) : (
+        <a className="primary-button" href={sitePath(path === recoveryPath ? '/forgot-password' : '/signup')}>
+          {path === recoveryPath ? 'Request a reset link' : 'Back to sign up'}
+        </a>
+      )}
       <div className="auth-footer"><a href={sitePath(loginPath)}>Back to sign in</a></div>
     </div>
   )
@@ -183,7 +205,8 @@ function EmailCallback({ path, session }) {
 export default function App() {
   const path = appRoute()
   const { ready, session } = useSession()
-  const protectedRoute = path === accountPath || path.startsWith('/boards/')
+  const recovery = useSyncExternalStore(subscribeRecovery, () => recoveryStatus(session?.user.id))
+  const protectedRoute = path === accountPath || path.startsWith(boardRoutePrefix)
   let content
 
   if (!supabase) {
@@ -192,16 +215,18 @@ export default function App() {
     content = <Skeleton label="Loading your session…" />
   } else if (path === recoveryPath || path === confirmPath) {
     content = <EmailCallback path={path} session={session} />
-  } else if (session && hasRecoverySession(session.user.id)) {
-    content = <Redirect to={recoveryPath} />
+  } else if (recovery === 'checking') {
+    content = <Skeleton label="Checking your password recovery link…" />
+  } else if (session && recovery === 'required') {
+    content = <Redirect href={sitePath(recoveryPath)} />
   } else if (path === invitationPath) {
     content = <InvitationPage session={session} onLogout={endSession} />
   } else if (session && protectedRoute) {
     return <Account key={session.user.id} userId={session.user.id} path={path} />
   } else if (session) {
-    content = <Redirect to={signedInDestination()} />
+    content = <Redirect href={signedInDestination()} clearReturn />
   } else if (protectedRoute) {
-    content = <Redirect to={loginPath} />
+    content = <Redirect href={sitePath(loginPath)} returnBoard={path.slice(boardRoutePrefix.length)} />
   } else {
     const mode = path === '/signup' ? 'signup' : path === '/forgot-password' ? 'forgot' : 'login'
     const updated = mode === 'login' && new URLSearchParams(window.location.search).get('password') === 'updated'

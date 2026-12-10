@@ -1,7 +1,9 @@
 import { sitePath } from '../siteRoutes.js'
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { authErrorMessage, clearRecovery, confirmPath, loginPath, recoveryPath } from './auth.js'
+import { authErrorMessage, confirmPath, loginPath, recoveryPath } from './auth.js'
+
+import { hasRecoverySession } from './recoveryState.js'
 
 const screens = {
   signup: { title: 'Create your account', intro: 'Confirm your email to finish signing up.', action: 'Create account', pending: 'Creating account…' },
@@ -78,7 +80,7 @@ function getErrors(form, mode, name, email, password, confirmation) {
   return errors
 }
 
-export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete, onRecoveryCancel }) {
+export default function AuthForm({ mode, initialNotice = '', recoveryUserId, onRecoveryComplete, onRecoveryCancel }) {
   const screen = screens[mode]
   const pending = useRef(false)
   const [busy, setBusy] = useState(false)
@@ -125,7 +127,6 @@ export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete,
           setNotice('Check your email for a confirmation link. Open it in this browser to finish signing up.')
         }
       } else if (mode === 'login') {
-        clearRecovery()
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else if (mode === 'forgot') {
@@ -135,6 +136,10 @@ export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete,
         if (error && error.code !== 'email_address_not_authorized' && error.code !== 'user_not_found') throw error
         setNotice('If an account exists for this email, look for a reset link and open it in this browser.')
       } else {
+        if (!hasRecoverySession(recoveryUserId)) {
+          setMessage('This recovery link expired. Sign out and request a new link.')
+          return
+        }
         const { error } = await supabase.auth.updateUser({ password })
         if (error) throw error
         form.reset()

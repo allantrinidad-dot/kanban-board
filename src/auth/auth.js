@@ -1,13 +1,13 @@
 import { appRoute } from '../siteRoutes.js'
 import { supabase } from '../lib/supabase.js'
+import { beginRecoveryExchange } from './recoveryState.js'
+export { clearRecovery } from './recoveryState.js'
 
 export const loginPath = '/login'
 export const accountPath = '/account'
 export const confirmPath = '/auth/confirm'
 export const recoveryPath = '/auth/recover'
 
-const recoveryKey = 'kanban-password-recovery'
-const recoveryLifetime = 15 * 60 * 1000
 let callbackResult
 
 export function authErrorMessage(error) {
@@ -34,19 +34,6 @@ export function authErrorMessage(error) {
   }
 }
 
-export function clearRecovery() {
-  sessionStorage.removeItem(recoveryKey)
-}
-
-export function hasRecoverySession(userId) {
-  try {
-    const recovery = JSON.parse(sessionStorage.getItem(recoveryKey))
-    return recovery?.userId === userId && recovery.expiresAt > Date.now()
-  } catch {
-    return false
-  }
-}
-
 export function exchangeEmailLink() {
   if (callbackResult) return callbackResult
 
@@ -61,27 +48,26 @@ export function exchangeEmailLink() {
       return null
     }
 
+    const isRecovery = appRoute(url) === recoveryPath
+    const finishExchange = isRecovery ? beginRecoveryExchange() : null
     try {
+      if (isRecovery && !finishExchange) return { invalid: true }
       const { data, error } = await supabase.auth.exchangeCodeForSession(code)
       if (error || !data.session) return { invalid: true }
 
       const recovering = data.redirectType === 'recovery'
-      if (recovering !== (appRoute(url) === recoveryPath)) {
+      if (recovering !== isRecovery) {
         await supabase.auth.signOut({ scope: 'local' })
         return { invalid: true }
       }
 
-      if (recovering) {
-        sessionStorage.setItem(recoveryKey, JSON.stringify({
-          userId: data.session.user.id,
-          expiresAt: Date.now() + recoveryLifetime,
-        }))
-      }
+      if (recovering) finishExchange(data.session.user.id)
 
       return { session: data.session, recovering }
     } catch {
       return { invalid: true }
     } finally {
+      finishExchange?.()
       window.history.replaceState(null, '', url.pathname)
     }
   })()
