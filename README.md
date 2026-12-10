@@ -118,6 +118,8 @@ Open **Authentication → URL Configuration** for your Supabase project. In **Si
 - `https://allantrinidad-dot.github.io/kanban-board/auth/confirm/`
 - `https://allantrinidad-dot.github.io/kanban-board/auth/recover/`
 
+See the [final production quality audit](docs/final-audit.md) for Lighthouse results, regression coverage, and current screenshots.
+
 ## Database schema
 
 | Application table | Fields and purpose |
